@@ -1,6 +1,76 @@
 {
-  "features": {},
-  "requirements": {},
+  "features": {
+    "FEAT-profile": {
+      "acceptance": {
+        "plan": {
+          "algorithm": "sha256",
+          "at": "2026-12-29T08:22:15Z",
+          "documents": {
+            ".sdlc-v1/context/FEAT-profile.engineering.md": "5c6e1031951af1bd46ab8b2264968e6d4fff9d6d6b5c75d0f1e00308774ebbe9",
+            ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
+          },
+          "normalization": "context-v1"
+        }
+      },
+      "branch": "feat/design-pilot",
+      "created_at": "2026-12-29T08:22:15Z",
+      "engineering_context_ref": ".sdlc-v1/context/FEAT-profile.engineering.md",
+      "id": "FEAT-profile",
+      "release": {
+        "at": null,
+        "commit": null,
+        "status": "pending"
+      },
+      "requirement_id": "REQ-profile",
+      "review": {
+        "at": null,
+        "by": null,
+        "decision": "pending"
+      },
+      "status": "planned",
+      "tasks": {
+        "TASK-profile": {
+          "depends_on": [],
+          "id": "TASK-profile",
+          "status": "todo",
+          "title": "实现并验证本地 Design Pilot",
+          "updated_at": "2026-12-29T08:22:15Z"
+        }
+      },
+      "updated_at": "2026-12-29T08:22:15Z",
+      "validation": {
+        "at": null,
+        "command": null,
+        "commit": null,
+        "result": "pending"
+      }
+    }
+  },
+  "requirements": {
+    "REQ-profile": {
+      "acceptance": {
+        "spec_ready": {
+          "algorithm": "sha256",
+          "at": "2026-12-29T08:22:15Z",
+          "documents": {
+            ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
+          },
+          "normalization": "context-v1"
+        }
+      },
+      "created_at": "2026-12-29T08:22:15Z",
+      "depends_on": [],
+      "description": "",
+      "domain": "general",
+      "feature_id": "FEAT-profile",
+      "id": "REQ-profile",
+      "priority": "P2",
+      "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
+      "status": "in_delivery",
+      "title": "从现有项目提取并复用设计取舍",
+      "updated_at": "2026-12-29T08:22:15Z"
+    }
+  },
   "state_format": "sdlc-lightweight-state-v1",
   "state_version": 3
 }
