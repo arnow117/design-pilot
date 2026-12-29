@@ -390,6 +390,86 @@ class CliTests(unittest.TestCase):
                     "product.controls", [item["key"] for item in report["review"]]
                 )
 
+    def test_extract_markdown_list_conflicts_match_plain_text(self):
+        cases = [
+            ("DESIGN.md", "- ", "高级操作按需展开，实际必须始终展开。"),
+            ("DESIGN.md", "1. ", "高级操作必须始终展开，实际必须按需展开。"),
+            ("DESIGN.md", "    + ", "高级操作按需展开，实际必须始终展开。"),
+            ("DESIGN.md", "\t* ", "高级操作必须始终展开，实际必须按需展开。"),
+            ("DESIGN.md", "  12) ", "高级操作按需展开，实际必须始终展开。"),
+            ("DESIGN.md", "  - [ ] ", "高级操作按需展开，实际必须始终展开。"),
+            ("DESIGN.md", "1. [x] ", "高级操作必须始终展开，实际必须按需展开。"),
+            ("DESIGN.md", "### ", "高级操作按需展开，实际必须始终展开。"),
+            ("DESIGN.mdx", "- [X] ", "高级操作必须始终展开，实际必须按需展开。"),
+        ]
+        for path, prefix, line in cases:
+            with self.subTest(path=path, prefix=prefix):
+                self.put(path, f"# 设计要求\n\n{prefix}{line}\n")
+                report = self.run_cli(
+                    "extract", "--design", path, "--surface", "editor"
+                )
+                self.assertNotIn(
+                    "product.controls", [item["key"] for item in report["candidates"]]
+                )
+                row = next(
+                    item
+                    for item in report["review"]
+                    if item["key"] == "product.controls"
+                )
+                self.assertEqual(row["status"], "conflict")
+                self.assertEqual(
+                    [
+                        (ref["path"], ref["line"], ref["kind"])
+                        for ref in row["evidence"]
+                    ],
+                    [
+                        (path, 3, "documented-intent"),
+                        (path, 3, "documented-opposition"),
+                    ],
+                )
+
+    def test_extract_markdown_preserves_fences_and_topic_boundary(self):
+        document = (
+            "````md\n"
+            "- ````\n"
+            "- 高级操作按需展开，实际必须始终展开。\n"
+            "````\n"
+            "    - ~~~md\n"
+            "      1. 高级操作必须始终展开，实际必须按需展开。\n"
+            "      ~~~\n"
+            "- 高级操作按需展开，预览必须始终展开。\n"
+        )
+        self.put("DESIGN.md", document)
+        report = self.run_cli("extract", "--design", "DESIGN.md")
+        row = next(
+            item for item in report["candidates"] if item["key"] == "product.controls"
+        )
+        self.assertEqual(
+            [(ref["path"], ref["line"]) for ref in row["evidence"]], [("DESIGN.md", 8)]
+        )
+        self.assertNotIn("product.controls", [item["key"] for item in report["review"]])
+
+    def test_extract_preserves_non_markdown_and_ui_source_semantics(self):
+        self.put("PRODUCT.txt", "- 高级操作按需展开，实际必须始终展开。\n")
+        self.put(
+            "EXAMPLE.md",
+            "- ```html\n  <details><summary>Advanced</summary></details>\n  ```\n",
+        )
+        report = self.run_cli(
+            "extract", "--product", "PRODUCT.txt", "--ui", "EXAMPLE.md"
+        )
+        row = next(
+            item for item in report["candidates"] if item["key"] == "product.controls"
+        )
+        self.assertEqual(
+            [(ref["path"], ref["line"], ref["kind"]) for ref in row["evidence"]],
+            [
+                ("PRODUCT.txt", 1, "documented-intent"),
+                ("EXAMPLE.md", 2, "current-implementation"),
+            ],
+        )
+        self.assertNotIn("product.controls", [item["key"] for item in report["review"]])
+
     def test_extract_does_not_credit_negated_focus_or_icon_verb(self):
         self.put("DESIGN.md", "编辑时必须隐藏预览。\n必须不使用品牌图标。\n")
         report = self.run_cli("extract", "--design", "DESIGN.md")

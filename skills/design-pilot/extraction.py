@@ -38,6 +38,8 @@ SOURCE = TEXT | {
 IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 REF_LIMIT = 8
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+MARKDOWN_LIST = re.compile(r"^[ \t]*(?:[-+*]|[0-9]{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?")
+MARKDOWN_HEADING = re.compile(r"^[ \t]*#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 CLAUSE = re.compile(r"([^，,；;。！？!?]+)([，,；;。！？!?]*)")
 CLAUSE_LEAD = (
     r"(?:(?:但|而)?(?:实际(?:上)?|仍(?:然)?)|但|而|然而)?\s*(?:必须|应当|应该|应)?\s*"
@@ -262,7 +264,7 @@ def location(path, role, surface, kind, line=None):
     return ref
 
 
-def evidence_lines(content, role):
+def evidence_lines(content, role, *, markdown=False):
     if role == "ui":
         # Exclude implementation comments without changing the cited line numbers.
         content = re.sub(
@@ -272,25 +274,38 @@ def evidence_lines(content, role):
             flags=re.DOTALL,
         )
     fence = None
+    fence_indent = 0
     for number, line in enumerate(content.splitlines(), start=1):
         if role == "ui":
             if not line.lstrip().startswith("//"):
                 yield number, line
             continue
-        marker = FENCE.match(line)
+        # Inside a fence, a list marker belongs to the example being skipped.
+        item = MARKDOWN_LIST.match(line) if markdown and fence is None else None
+        if item:
+            line = line[item.end() :]
+        fence_line = line
+        if fence_indent:
+            expanded = line.expandtabs(4)
+            indentation = len(expanded) - len(expanded.lstrip(" "))
+            fence_line = expanded[min(fence_indent, indentation) :]
+        marker = FENCE.match(fence_line)
         if marker is not None:
             run = marker[1]
             if fence is None:
                 fence = run
+                fence_indent = len(item[0].expandtabs(4)) if item else 0
             elif (
                 run[0] == fence[0]
                 and len(run) >= len(fence)
-                and not line[marker.end() :].strip()
+                and not fence_line[marker.end() :].strip()
             ):
                 fence = None
+                fence_indent = 0
             continue
         if fence is None:
-            yield number, line
+            heading = MARKDOWN_HEADING.match(line) if markdown else None
+            yield number, heading[1] if heading else line
 
 
 def extract(repo, requested, surface):
@@ -341,7 +356,8 @@ def extract(repo, requested, surface):
         recorded_roles.add(role)
         suppressed = 0
         counts = {"incidental": 0}
-        for line_no, line in evidence_lines(content, role):
+        markdown = path.lower().endswith((".md", ".mdx"))
+        for line_no, line in evidence_lines(content, role, markdown=markdown):
             if SENSITIVE.search(line) or CONTROL.search(line):
                 suppressed += 1
                 continue
