@@ -10,6 +10,15 @@
             ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
           },
           "normalization": "context-v1"
+        },
+        "validation": {
+          "algorithm": "sha256",
+          "at": "2026-12-29T09:14:47Z",
+          "documents": {
+            ".sdlc-v1/context/FEAT-profile.engineering.md": "5c6e1031951af1bd46ab8b2264968e6d4fff9d6d6b5c75d0f1e00308774ebbe9",
+            ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
+          },
+          "normalization": "context-v1"
         }
       },
       "branch": "feat/design-pilot",
@@ -23,9 +32,9 @@
       },
       "requirement_id": "REQ-profile",
       "review": {
-        "at": null,
-        "by": null,
-        "decision": "pending"
+        "at": "2026-12-29T09:18:03Z",
+        "by": "reviewer",
+        "decision": "changes_requested"
       },
       "status": "in_progress",
       "tasks": {
@@ -37,12 +46,12 @@
           "updated_at": "2026-12-29T09:10:12Z"
         }
       },
-      "updated_at": "2026-12-29T09:10:12Z",
+      "updated_at": "2026-12-29T09:18:03Z",
       "validation": {
-        "at": null,
-        "command": null,
-        "commit": null,
-        "result": "pending"
+        "at": "2026-12-29T09:14:47Z",
+        "command": "uv run --offline --no-config --no-project --with pyyaml python -B -m unittest discover -s tests -v",
+        "commit": "50234c45af4347a3f5578403d837297c8c63102a",
+        "result": "pass"
       }
     }
   },
@@ -68,7 +77,7 @@
       "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
       "status": "in_delivery",
       "title": "从现有项目提取并复用设计取舍",
-      "updated_at": "2026-12-29T09:10:12Z"
+      "updated_at": "2026-12-29T09:18:03Z"
     }
   },
   "state_format": "sdlc-lightweight-state-v1",
