@@ -293,6 +293,9 @@ def evidence_lines(content, role, *, markdown=False):
         if marker is not None:
             run = marker[1]
             if fence is None:
+                # Backtick fence info strings cannot themselves contain backticks.
+                if markdown and run[0] == "`" and "`" in fence_line[marker.end() :]:
+                    continue
                 fence = run
                 fence_indent = len(item[0].expandtabs(4)) if item else 0
             elif (

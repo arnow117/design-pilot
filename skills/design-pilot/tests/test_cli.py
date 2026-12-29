@@ -449,6 +449,28 @@ class CliTests(unittest.TestCase):
         )
         self.assertNotIn("product.controls", [item["key"] for item in report["review"]])
 
+    def test_markdown_inline_backticks_do_not_hide_following_evidence(self):
+        for example in ("- ```示例```", "1. ````示例````", "- ```md\n  示例\n  ```"):
+            with self.subTest(example=example):
+                self.put(
+                    "DESIGN.md",
+                    f"- 高级操作按需展开。\n{example}\n- 高级操作必须始终展开。\n",
+                )
+                report = self.run_cli("extract", "--design", "DESIGN.md")
+                self.assertEqual(report["candidates"], [])
+                self.assertEqual(len(report["review"]), 1)
+                row = report["review"][0]
+                self.assertEqual(
+                    (row["key"], row["status"]), ("product.controls", "conflict")
+                )
+                self.assertEqual(
+                    [(ref["kind"], ref["line"]) for ref in row["evidence"]],
+                    [
+                        ("documented-intent", 1),
+                        ("documented-opposition", 3 + example.count("\n")),
+                    ],
+                )
+
     def test_extract_preserves_non_markdown_and_ui_source_semantics(self):
         self.put("PRODUCT.txt", "- 高级操作按需展开，实际必须始终展开。\n")
         self.put(
