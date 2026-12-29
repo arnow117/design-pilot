@@ -1,19 +1,94 @@
 # Design Pilot
 
-用同一套设计取舍创作、改进和评审界面，并在不同产品中复用已确认的规则。
+给 Claude Code 和 Codex 使用的产品设计技能。它帮你设计界面、改进已有流程、组织匿名评审，还能把团队确认过的设计取舍带到下一个项目。
 
-- [技能入口](skills/design-pilot/SKILL.md)按自然请求选择工作流。
-- [使用说明和离线测试](skills/design-pilot/README.md)包含跨仓采纳、比较与回退的完整练习。
-- [资料格式](skills/design-pilot/references/profile-format.md)说明四类 Profile、界面例外和当次覆盖。
+比如，在手机剪辑器里，工具栏应该放几个按钮？设计师希望常用操作随手可达，用户还需要看清画面。用本仓的示例配置，同一个问题在两种范围里有不同答案。
 
-## 在 Hansen 中使用
+| 范围 | 设计决定 | 怎样验证 |
+| --- | --- | --- |
+| 编辑器默认 | 常用操作直接显示 | 选中片段后，能否直接找到替换和裁剪？ |
+| 窄屏编辑器 | 保留替换和裁剪，把调速收进「更多」 | 能否看到预览，并在没有提示的情况下完成调速？ |
 
-从 Hansen 根目录运行 `scripts/pilot-sync init design-pilot`，然后执行 `scripts/pilot-sync doctor design-pilot`。需要当前设备有本仓读取权限。Claude 和 Codex 通过相对链接共用 `external/design-pilot/skills/design-pilot/`。在其他宿主可单独检出本仓，按宿主约定链接整个技能目录。
+[示例配置](skills/design-pilot/examples/composition.yaml)记录了每项选择的理由和复验问题。命令行工具能解释哪条规则生效。用户能否找到调速，需要在真实界面上观察。
 
-## 在两台电脑间迭代
+## 安装
 
-1. 开工前在 Hansen 执行 `scripts/pilot-sync pull design-pilot`，确认本仓 main 与上游一致。改动在本仓的功能分支完成，链接会立即反映工作区文件。
-2. 按使用说明运行测试。需换机接续时，在本仓提交并推送工作分支，交接分支名和提交号。另一台电脑先确认本仓干净，再抓取并切换到该分支。一次只由一台电脑写同一工作分支。
-3. 合入 main 后，两端都从干净的 main 运行同步命令。未提交修改、未推送提交以及本地临时材料不会自动出现在另一端。改动技能说明后，已加载旧说明的会话需要重新加载。
+在 macOS 或 Linux 上克隆仓库。下面的命令只在入口空缺时创建链接，保留已有安装。按需执行对应宿主的步骤。
 
-随包的共享资料在 [library](skills/design-pilot/library/) 中维护，更新时新增版本并登记摘要。各业务仓自行维护 `.design-pilot/config.yaml`。个人校准按[私人校准约定](skills/design-pilot/references/workflows.md#审美视角与私人校准)单独存放。
+```sh
+git clone https://github.com/arnow117/design-pilot.git
+cd design-pilot
+skill="$PWD/skills/design-pilot"
+```
+
+**Codex**
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+dest="$HOME/.agents/skills/design-pilot"
+if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+  ln -s "$skill" "$dest"
+fi
+```
+
+**Claude Code**
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+dest="$HOME/.claude/skills/design-pilot"
+if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+  ln -s "$skill" "$dest"
+fi
+```
+
+保留克隆目录，在要设计的项目里打开新会话。用 Codex 时输入 `$design-pilot`，用 Claude Code 时输入 `/design-pilot`，再写下你的任务。也可以把整个 [技能目录](skills/design-pilot/) 放到项目的技能目录，只在该项目中使用。
+
+## 第一次使用
+
+- **创作**　「为手机剪辑器设计一个窄屏工具栏。比较两种布局，说明各自牺牲了什么，以及你会选哪一种。」
+- **改进**　「看这张截图，找出最容易被误认为主操作的元素。保留必要功能，给出改前改后的对照任务。」
+- **评审**　「对这两版方案做盲评。先记录第一眼看到了什么，再让观察者完成同一个操作。」主持人先收集独立观察，主设计师再裁决。无法隔离评审上下文时，按普通走查记录。
+- **复用**　「从我指定的产品说明和界面文件里提取取舍，标出来源。把值得两个项目共用的规则列出来，等我确认。」
+
+详见[设计工作流](skills/design-pilot/references/workflows.md)和[取证与采纳](skills/design-pilot/references/evidence.md)。
+
+## 试一次规则解析
+
+命令行工具需要 Python 3.10+ 和 PyYAML。下面使用 [uv](https://docs.astral.sh/uv/) 准备环境。首次安装依赖可能需要联网。请从仓库根目录运行。
+
+```sh
+(
+  set -eu
+  trial="$(mktemp -d)"
+  trap 'rm -rf "$trial"' EXIT
+  mkdir -p "$trial/.design-pilot"
+  cp skills/design-pilot/examples/composition.yaml "$trial/.design-pilot/config.yaml"
+  uv run --no-project --python '>=3.10' --with pyyaml python -B \
+    skills/design-pilot/design_pilot.py profile explain product.controls \
+    --repo "$trial" --surface editor.narrow
+)
+```
+
+输出中的 `top-two-and-more` 来自窄屏例外。去掉 `--surface editor.narrow` 再运行，默认值为 `keep-common-actions-visible`。练习只写临时目录。
+
+真实项目把确认过的选择存入各自的 `.design-pilot/config.yaml`，可组合产品、品牌、平台和审美四类固定版本的 Profile。私人偏好单独保存，独立评审完成后才可按授权参考。CLI 不读取私人知识库。
+
+- [从两个仓库演练提取、采纳、比较和回退](skills/design-pilot/README.md)
+- [配置格式、版本与优先级](skills/design-pilot/references/profile-format.md)
+
+## 更新与贡献
+
+在干净的 `main` 上执行 `git pull --ff-only`，重新打开会话即可使用链接指向的新版本。每台电脑独立更新。Design Pilot 可单独使用，也能把设计决定和复验证据[交给 SDLC Pilot](skills/design-pilot/references/workflows.md#sdlc-交接)。
+
+改进技能时，请在分支中保留一个可复现的任务，说明原来的结果、希望改变的行为和应该保持不变的情况。改了共享 Profile 时，增加新版本并更新[索引](skills/design-pilot/library/index.yaml)，让旧项目仍能复现原来的结果。提交前从仓库根目录运行测试。
+
+```sh
+uv run --no-project --python '>=3.10' --with pyyaml python -B \
+  -m unittest discover -s skills/design-pilot/tests -v
+```
+
+请用可公开的示例提交问题和改动，保留私人材料在本地。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 arnow117
