@@ -11,9 +11,18 @@
           },
           "normalization": "context-v1"
         },
+        "review": {
+          "algorithm": "sha256",
+          "at": "2026-12-29T12:23:11Z",
+          "documents": {
+            ".sdlc-v1/context/FEAT-profile.engineering.md": "5c6e1031951af1bd46ab8b2264968e6d4fff9d6d6b5c75d0f1e00308774ebbe9",
+            ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
+          },
+          "normalization": "context-v1"
+        },
         "validation": {
           "algorithm": "sha256",
-          "at": "2026-12-29T12:13:25Z",
+          "at": "2026-12-29T12:20:51Z",
           "documents": {
             ".sdlc-v1/context/FEAT-profile.engineering.md": "5c6e1031951af1bd46ab8b2264968e6d4fff9d6d6b5c75d0f1e00308774ebbe9",
             ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
@@ -32,11 +41,11 @@
       },
       "requirement_id": "REQ-profile",
       "review": {
-        "at": "2026-12-29T12:18:50Z",
+        "at": "2026-12-29T12:23:11Z",
         "by": "reviewer",
-        "decision": "changes_requested"
+        "decision": "approved"
       },
-      "status": "in_progress",
+      "status": "reviewed",
       "tasks": {
         "TASK-profile": {
           "depends_on": [],
@@ -46,11 +55,11 @@
           "updated_at": "2026-12-29T09:31:08Z"
         }
       },
-      "updated_at": "2026-12-29T12:18:50Z",
+      "updated_at": "2026-12-29T12:23:11Z",
       "validation": {
-        "at": "2026-12-29T12:13:25Z",
+        "at": "2026-12-29T12:20:51Z",
         "command": "uv run --offline --no-project --python '>=3.10' --with pyyaml python -B -m unittest discover -s skills/design-pilot/tests -v",
-        "commit": "728f16dc58d1e82b03659243a515f1e2eafebda3",
+        "commit": "d6de6981505d852440fe10d5f9438ed485687f5c",
         "result": "pass"
       }
     }
@@ -75,9 +84,9 @@
       "id": "REQ-profile",
       "priority": "P2",
       "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
-      "status": "in_delivery",
+      "status": "validated",
       "title": "从现有项目提取并复用设计取舍",
-      "updated_at": "2026-12-29T12:18:50Z"
+      "updated_at": "2026-12-29T12:23:11Z"
     }
   },
   "state_format": "sdlc-lightweight-state-v1",
