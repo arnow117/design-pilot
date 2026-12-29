@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>岬途 · 北岬小环线</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #f7edda;
+      background: #15372d;
+      --pine: #15372d;
+      --paper: #f7ecd7;
+      --ink: #203a2f;
+      --secondary-ink: #54594a;
+      --mist: #b8c9b6;
+      --coral: #9e452f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 440px; margin-inline: auto; padding: 22px 23px 18px; }
+    h1, h2, h3, p { margin: 0; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 690; letter-spacing: .13em; }
+    .brand-mark { width: 31px; height: 31px; color: #ddab78; }
+    .current-date { color: #cfdbca; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .intro { margin-top: 25px; }
+    .intro h1 { font-size: 36px; font-weight: 740; line-height: 1.15; letter-spacing: .02em; }
+    .intro p { margin-top: 7px; color: var(--mist); font-size: 12px; }
+    .ticket { margin-top: 19px; color: var(--ink); background: var(--paper); border-radius: 18px; }
+    .ticket-main { padding: 15px 17px 15px; }
+    .ticket-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stage { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #733420; background: #efceb1; padding: 3px 9px; border-radius: 100px; }
+    .stage::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #a74a32; }
+    .ticket-meta p { color: var(--secondary-ink); font-size: 12px; }
+    .landscape { display: block; width: 100%; height: auto; margin-top: 12px; }
+    .service { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .service h2 { font-size: 24px; line-height: 1.2; letter-spacing: .02em; font-weight: 750; }
+    .service p { font-size: 11px; color: var(--coral); border: 1px solid #d8ae91; border-radius: 3px; padding: 2px 6px; }
+    .route { display: grid; grid-template-columns: auto minmax(27px, 1fr) auto; align-items: center; gap: 11px; margin-top: 11px; }
+    .stop { display: flex; flex-direction: column; }
+    .stop:last-child { text-align: right; }
+    .stop time { font: 650 26px/1.15 ui-monospace, Menlo, Consolas, monospace; letter-spacing: -.085em; }
+    .stop span { margin-top: 4px; color: var(--secondary-ink); font-size: 12px; }
+    .rail { display: flex; align-items: center; gap: 7px; }
+    .rail::before, .rail::after { content: ""; flex: 1; min-width: 0; height: 1px; }
+    .rail::before { background: var(--coral); }
+    .rail::after { background: repeating-linear-gradient(to right, #929382 0 4px, transparent 4px 7px); }
+    .rail svg { width: 19px; height: 19px; color: var(--coral); }
+    .perforation { position: relative; margin: 0 12px; border-top: 1px dashed #b5a489; }
+    .perforation::before, .perforation::after { content: ""; position: absolute; width: 16px; height: 16px; top: -8px; border-radius: 50%; background: var(--pine); }
+    .perforation::before { left: -20px; }
+    .perforation::after { right: -20px; }
+    .ticket-stub { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 17px 14px; }
+    .seat { display: flex; gap: 13px; }
+    .seat p { display: grid; grid-template-columns: auto auto; gap: 4px; align-items: baseline; }
+    .seat span { color: var(--secondary-ink); font-size: 11px; }
+    .seat b { font-size: 13px; font-weight: 720; }
+    .train-code { color: var(--coral); font: 650 12px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .075em; }
+    .upcoming { margin-top: 27px; }
+    .upcoming h2 { font-size: 19px; font-weight: 710; }
+    .timeline { margin: 11px 0 0; padding: 0; list-style: none; border-top: 1px solid #4a6757; }
+    .timeline li { display: grid; grid-template-columns: 52px 19px minmax(0, 1fr); align-items: center; min-height: 67px; gap: 9px; }
+    .timeline li + li { border-top: 1px solid #4a6757; }
+    .timeline-date { color: #e4b58f; font: 560 14px ui-monospace, Menlo, Consolas, monospace; }
+    .timeline svg { width: 18px; height: 18px; color: var(--mist); }
+    .timeline h3 { font-size: 14px; font-weight: 650; line-height: 1.35; }
+    .timeline p { margin-top: 3px; color: var(--mist); font-size: 11px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="16" cy="16" r="14"/>
+          <path d="m6.9 21 5.6-8.7 3.4 4.8 2.7-3.3 6 7.2H6.9Z"/>
+          <circle cx="20.8" cy="10.1" r="1.35"/>
+        </svg>
+        岬途
+      </div>
+      <p class="current-date"><time datetime="2027-05-16">5 月 16 日</time> · 周日</p>
+    </header>
+    <div class="intro">
+      <h1>北岬小环线</h1>
+      <p>5 月 16–18 日 · 三日行程</p>
+    </div>
+    <article class="ticket" aria-labelledby="service-title">
+      <div class="ticket-main">
+        <div class="ticket-meta"><span class="stage">正在进行</span><p>第 1 段 / 共 3 段</p></div>
+        <svg class="landscape" viewBox="0 0 310 164" role="img" aria-label="暖色朝阳照在林湾上，一列小火车穿过湖岸松林">
+          <defs>
+            <clipPath id="arch">
+              <path d="M0 156V120C0 47 65 0 155 0s155 47 155 120v36a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z"/>
+            </clipPath>
+            <linearGradient id="morning" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#e8af8c"/><stop offset="1" stop-color="#f4d6a9"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#83a390"/><stop offset="1" stop-color="#477564"/>
+            </linearGradient>
+            <path id="pine-shape" d="M0 0l2.5 5H1.4L4 10H2.2l2.4 4H.65v2.8h-1.3V14h-4l2.4-4H-4l2.6-5h-1.1z"/>
+          </defs>
+          <g clip-path="url(#arch)">
+            <path fill="url(#morning)" d="M0 0h310v164H0z"/>
+            <circle fill="#f8deb0" cx="213" cy="49" r="20"/>
+            <path d="M101 40h21m-14 6h28m92-9h24m-10 7h17M6 61h38m1-6h16m181 9h33" fill="none" stroke="#fff0cf" stroke-opacity=".6" stroke-linecap="round"/>
+            <path fill="#b9907b" d="M0 99 31 72l17 2 17-10 13 4 24-11 15 8 13 2 20 13 26 13 14-1 15 7 35-12 16-10 15 3 21-17 18-4v62H0z"/>
+            <path fill="#9e8879" d="M0 106 26 86l28-12 15 4 10-4 16 8 22 4 11 11 35 9 27 5 30-7 24-9 23-4 12 5 31-14v56H0z"/>
+            <path fill="#657c6b" d="M0 90c33 3 49 16 84 20 32 4 51 2 69 8 28 8 57 5 83-2 25-7 49-18 74-18v45H0z"/>
+            <path fill="url(#water)" d="M0 122c53-5 90-6 124-3s44 6 73 5 54-9 113-11v51H0z"/>
+            <path d="M107 130h52m24-1h37m7-6h33m-82 17h53m21 3h36m-93 9h27m-98-15h32" fill="none" stroke="#d2d2a6" stroke-opacity=".55" stroke-linecap="round"/>
+            <path fill="#355d4e" d="M0 103c18 1 37 7 53 14 19 8 40 17 71 20-22 3-44 0-62 4-13 4-26 15-62 17z"/>
+            <path fill="#244b3c" d="M0 123c24 3 36 14 53 19 23 8 46 13 73 15 17 1 40-2 53 7H0z"/>
+            <path fill="#426750" d="M310 114c-21 4-41 12-47 20l22 4-23 9 35 17h13z"/>
+            <g fill="#274b3a">
+              <use href="#pine-shape" transform="translate(9 95) scale(1.2)"/>
+              <use href="#pine-shape" transform="translate(19 102) scale(.85)"/>
+              <use href="#pine-shape" transform="translate(35 103) scale(1.15)"/>
+              <use href="#pine-shape" transform="translate(44 112) scale(.75)"/>
+              <use href="#pine-shape" transform="translate(59 114) scale(.8)"/>
+              <use href="#pine-shape" transform="translate(286 110) scale(.9)"/>
+              <use href="#pine-shape" transform="translate(298 101) scale(1.18)"/>
+              <use href="#pine-shape" transform="translate(305 110) scale(.8)"/>
+            </g>
+            <path d="M0 133c28-2 51 .6 70 5.6 24 6.3 39 11.4 67 13.3" fill="none" stroke="#bca17a" stroke-width="1.4"/>
+            <g transform="translate(63 128) rotate(13)">
+              <path d="M-7 6.6h60" stroke="#254535" stroke-width="1.5"/>
+              <g fill="#a84c34" stroke="#f1cb98" stroke-width=".65">
+                <rect x="-4" y="-1" width="16" height="7" rx="1"/>
+                <rect x="14" y="-1" width="16" height="7" rx="1"/>
+                <path d="M32 6V-1h11a4 4 0 0 1 4 4v3z"/>
+              </g>
+              <path d="M-1 1.5h3m2 0h3m11 0h3m2 0h3m9 0h3m3 0h3" stroke="#ffdda9" stroke-width="1.15" stroke-linecap="round"/>
+            </g>
+            <path d="M28 150h13m-25 6h29m75 5h27m111-5h16" stroke="#729174" stroke-opacity=".65" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="service"><h2 id="service-title">松海号观景列车</h2><p>铁路</p></div>
+        <div class="route">
+          <div class="stop"><time datetime="09:20">09:20</time><span>杉浦站</span></div>
+          <div class="rail" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2.6" width="10" height="12.2" rx="2.3"/><path d="M5 9h10m-7.4 5.8-2 2.6m6.8-2.6 2 2.6M8 12h.1m3.8 0h.1"/>
+            </svg>
+          </div>
+          <div class="stop"><time datetime="11:05">11:05</time><span>林湾站</span></div>
+        </div>
+      </div>
+      <div class="perforation" aria-hidden="true"></div>
+      <footer class="ticket-stub">
+        <div class="seat"><p><span>车厢</span><b>02</b></p><p><span>座位</span><b>7A 靠窗</b></p></div>
+        <p class="train-code" aria-label="车次 LF 07">LF 07</p>
+      </footer>
+    </article>
+    <section class="upcoming" aria-labelledby="upcoming-title">
+      <h2 id="upcoming-title">接下来的行程</h2>
+      <ol class="timeline">
+        <li>
+          <time class="timeline-date" datetime="2027-05-17">05.17</time>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 15 5.4-9 3.7 5.3 2.3-3 4.6 6.7H2zM11.9 4.8h3.3"/></svg>
+          <div><h3>沿灯岬步道看海</h3><p>徒步 · 林湾栈道 → 灯岬观景台</p></div>
+        </li>
+        <li>
+          <time class="timeline-date" datetime="2027-05-18">05.18</time>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11.5 1.7 3.2h10.6l1.7-3.2-7-2.4zM6.2 10.4V6.7h7.6v3.7M10 6.7V4.3m-7 12.5h14"/></svg>
+          <div><h3>坐渡船回杉浦</h3><p>渡船 · 灯岬码头 → 杉浦港</p></div>
+        </li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

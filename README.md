@@ -78,7 +78,10 @@ fi
 
 ## 评测与改进技能
 
-想试试 Agent 会不会根据任务改变设计方案？从 [J02 的两份选色请求](evals/judgment/J02.md)开始。一次要找灵感，一次要准确交付色值。按[评测指南](evals/README.md)分开作答，再用[主持人判据](evals/judgment/guide.md)核对。完整仓库提供 8 道判断题和 3 道可渲染的视觉任务。
+完整仓库提供 8 道设计判断题、3 道视觉任务和 5 道审美专项题。按[评测指南](evals/README.md)挑一题即可开始。
+
+- 想看 Agent 能否随任务改变方案？分别发送 [J02 的两份选色请求](evals/judgment/J02.md)，一次找灵感，一次准确交付色值。收齐后用[判断题判据](evals/judgment/guide.md)核对。
+- 想看 Agent 能否指出界面哪里值得改？发送 [A01](evals/aesthetic/A01.md) 的题面和[工作台截图](evals/aesthetic/materials/desk.png)。只发图和题面。收到清单后打开[审美专项判据](evals/aesthetic/guide.md)，逐项看它能否指出问题的位置和后果。
 
 要改进技能本身，可以在 Codex 里这样说，Claude Code 使用 `/design-pilot evolve`。
 

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夜间放映室 · 雾岛来信</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #f0eef8;
+      background: #161522;
+      --muted: #b9b3cc;
+      --line: #403b54;
+      --duration: 400ms;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 440px; margin-inline: auto; padding: 23px 22px 28px; }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #e5cfff; outline-offset: 3px; }
+    .masthead { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+    .masthead svg { width: 23px; height: 23px; color: #c9b0fc; }
+    .feature {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 210px;
+      margin-top: 25px;
+      padding: 21px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      border-radius: 15px;
+      border: 1px solid #56506b;
+      background: #25223a;
+    }
+    .feature svg { position: absolute; width: 100%; height: 100%; inset: 0; z-index: -1; }
+    .feature h1 { font-size: 35px; font-weight: 730; line-height: 1.17; letter-spacing: .02em; }
+    .feature p { margin-top: 7px; color: #e3daf7; font-size: 13px; }
+    .schedule { margin-top: 24px; }
+    #toggle {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #282536;
+      color: #f0eef8;
+      font-weight: 650;
+    }
+    #toggle:hover { background: #332d46; }
+    #toggle svg { width: 17px; height: 17px; margin-left: auto; color: #d7c3fb; transition: transform var(--duration) ease; }
+    #toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .episode-count { color: var(--muted); font-size: 12px; font-weight: 400; }
+    #panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--duration) cubic-bezier(.2, .7, .3, 1), opacity var(--duration) ease;
+    }
+    #panel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+    .episode-clip { min-height: 0; overflow: hidden; }
+    .episode-list { display: grid; gap: 7px; margin: 0; padding: 10px 3px 3px; list-style: none; }
+    .episode {
+      width: 100%;
+      min-height: 61px;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 11px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: inherit;
+      background: #211e2e;
+    }
+    .episode:hover { background: #2a263a; }
+    .episode[aria-pressed="true"] { border-color: #af94e2; background: #302644; }
+    .episode-index {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #39324e;
+      color: #dad1f1;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .episode[aria-pressed="true"] .episode-index { background: #c5adf0; color: #24183a; }
+    .episode-title { display: block; font-weight: 600; }
+    .episode-length { display: block; color: var(--muted); font-size: 12px; }
+    .episode-state { color: #e3cdfd; font-size: 12px; visibility: hidden; }
+    .episode[aria-pressed="true"] .episode-state { visibility: visible; }
+    .details { margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .details h2 { font-size: 13px; }
+    .details p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --duration: 1ms; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.6" y="4.7" width="18.8" height="14.3" rx="3"/>
+        <path d="m10 8.3 5.5 3.6-5.5 3.6z"/>
+      </svg>
+      夜间放映室
+    </header>
+    <section class="feature" aria-labelledby="show-title">
+      <svg viewBox="0 0 346 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#45416a"/><stop offset="1" stop-color="#252039"/>
+          </linearGradient>
+          <linearGradient id="sea" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#3e3758"/><stop offset="1" stop-color="#1d1a2b"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h346v210H0z"/>
+        <circle fill="#bca6e2" cx="258" cy="66" r="31"/>
+        <circle fill="#e6d7f5" cx="258" cy="66" r="22" opacity=".7"/>
+        <path fill="#696287" d="M0 121c44-6 64-24 98-28 42-6 73 6 108 3s79-19 140-15v74H0z"/>
+        <path fill="#524865" d="M0 111c40 6 69-6 105-10 40-5 91 16 136 19 25 2 61-4 105-14v44H0z"/>
+        <path fill="url(#sea)" d="M0 129h346v81H0z"/>
+        <path fill="none" stroke="#817198" stroke-linecap="round" d="M215 139h58m-41 8h57m-87 10h47m53 7h26m-106 9h77" opacity=".65"/>
+        <path fill="#221d30" d="M276 128c13-4 28-4 41-13 10-7 18-9 29-9v39h-71z"/>
+        <path fill="#272137" d="m313 119 2-25h5l3 24z"/>
+        <path fill="#f1c6ac" d="M315 93h5v3h-5z"/>
+        <path fill="none" stroke="#c1acd8" stroke-linecap="round" d="M40 39h19m6 0h6m25 20h34m-3-16h13" opacity=".4"/>
+      </svg>
+      <h1 id="show-title">雾岛来信</h1>
+      <p>悬疑短剧 · 第一季</p>
+    </section>
+    <section class="schedule" aria-labelledby="toggle">
+      <button type="button" id="toggle" aria-controls="panel" aria-expanded="false">
+        剧集列表 <span class="episode-count">共 3 集</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 8 5 5 5-5"/>
+        </svg>
+      </button>
+      <div id="panel" data-open="false" inert>
+        <div class="episode-clip">
+          <ol class="episode-list">
+            <li>
+              <button type="button" id="episode-1" class="episode" aria-pressed="true">
+                <span class="episode-index">01</span>
+                <span><span class="episode-title">退潮以后</span><span class="episode-length">24 分钟</span></span>
+                <span class="episode-state" aria-hidden="true">已选</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" id="episode-2" class="episode" aria-pressed="false">
+                <span class="episode-index">02</span>
+                <span><span class="episode-title">未寄出的信</span><span class="episode-length">27 分钟</span></span>
+                <span class="episode-state" aria-hidden="true">已选</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" id="episode-3" class="episode" aria-pressed="false">
+                <span class="episode-index">03</span>
+                <span><span class="episode-title">灯塔值班室</span><span class="episode-length">26 分钟</span></span>
+                <span class="episode-state" aria-hidden="true">已选</span>
+              </button>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="details" aria-labelledby="details-title">
+      <h2 id="details-title">剧情简介</h2>
+      <p>修缮灯塔的第三天，一封没有署名的信被潮水送到岛上。守塔人认得信封上的印章。</p>
+    </section>
+  </main>
+  <script>
+    const toggle = document.querySelector('#toggle');
+    const panel = document.querySelector('#panel');
+    const episodes = panel.querySelectorAll('.episode');
+    let moving = false;
+
+    toggle.addEventListener('click', () => {
+      if (moving) return;
+
+      const open = toggle.getAttribute('aria-expanded') === 'false';
+      moving = true;
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.dataset.open = String(open);
+      panel.inert = !open;
+    });
+
+    panel.addEventListener('transitionend', (event) => {
+      if (event.target === panel && event.propertyName === 'grid-template-rows') moving = false;
+    });
+
+    episodes.forEach((episode) => {
+      episode.addEventListener('click', () => {
+        panel.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+        episode.setAttribute('aria-pressed', 'true');
+      });
+    });
+  </script>
+</body>
+</html>
