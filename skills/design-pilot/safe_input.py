@@ -157,7 +157,16 @@ def read_yaml(data, label):
         if str(error).startswith("YAML "):
             raise InputError(f"{label}：{error}") from None
         raise
-    except (yaml.YAMLError, ValueError, OverflowError, RecursionError) as error:
+    # SafeLoader constructors can also raise standard exceptions for malformed tags.
+    except (
+        yaml.YAMLError,
+        ValueError,
+        TypeError,
+        LookupError,
+        AttributeError,
+        OverflowError,
+        RecursionError,
+    ) as error:
         mark = getattr(error, "problem_mark", None)
         line = f"第 {mark.line + 1} 行" if mark is not None else ""
         raise InputError(

@@ -38,15 +38,33 @@ SOURCE = TEXT | {
 IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 REF_LIMIT = 8
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-OPPOSING_FOCUS = re.compile(
-    r"(?:隐藏|去掉|遮住|关闭).{0,8}(?:作品)?预览|"
-    r"(?:预览|作品).{0,8}(?:无需|不应|不必).{0,4}可见|"
-    r"\b(?:hide|remove|disable)\s+(?:the\s+)?(?:work\s+)?preview\b",
+CLAUSE = re.compile(r"[^，,；;。！？!?]+[！？!?]?")
+UNCERTAIN = re.compile(
+    r"是否|要不要|待定|待确认|尚未确定|未决定|考虑|可能|备选|试验|示例|举例|如果|假设|[？?]"
+    r"|\b(?:may|might|could|whether|if|tbd|example|optional)\b",
     re.IGNORECASE,
 )
+REJECT = (
+    r"(?:禁止|不得|不能|不应(?:当)?|不(?:允许|支持|建议|推荐|需要|采用|必|用|要)|无需)"
+)
+NEGATED = re.compile(
+    rf"(?:{REJECT}|避免|防止|不再|不是|而非|并非|\b(?:avoid|never|not|without|don't|do not)\b).{{0,16}}$"
+    r"|[不未没]\s*$",
+    re.IGNORECASE,
+)
+PREVIEW = r"(?:作品预览|预览|作品|画布)"
+ADVANCED = r"(?:(?:高级|专业|低频)(?:操作|设置|选项|功能|参数|能力|工具))"
+ADVANCED_EN = r"advanced (?:actions?|controls?|options?|settings?|features?)"
+ON_DEMAND = r"(?:按需(?:再)?(?:展开|显示|打开|呈现)|默认(?:先)?(?:收起|折叠|隐藏))"
+ALWAYS_OPEN = (
+    r"(?:(?:始终|一直|总是|默认)(?:保持|全部|直接)?(?:展开|显示|展示|打开|可见))"
+)
+PRIMARY = r"(?:首要(?:动作|操作|按钮)|主要(?:动作|操作|按钮)|主操作|主按钮)"
+KEYBOARD = r"(?:键盘焦点(?:指示|轮廓)?|焦点(?:指示|轮廓))"
+SYSTEM_ICON = r"(?:(?:品牌|系统|组件库)(?:的|现有)?图标)"
 ALLOWED = {"product": TEXT, "design": TEXT, "ui": SOURCE, "render": IMAGE}
 INTENT = re.compile(
-    r"优先|必须|应当|应该|始终|保留|避免|禁止|约定|确保|"
+    r"优先|必须|应当|应该|始终|默认|保留|避免|禁止|不得|不要|约定|确保|"
     r"\b(?:must|should|always|prefer|prioriti[sz]e|ensure|keep|avoid|never)\b",
     re.IGNORECASE,
 )
@@ -70,8 +88,31 @@ class Signal:
     prefer: str
     why: str
     check: str
-    intent: str
+    topic: str
+    support: str
+    oppose: str
     implementation: str
+
+    def document_kinds(self, line):
+        kinds = set()
+        uncertain = UNCERTAIN.search(line)
+        for clause in CLAUSE.findall(line):
+            if not re.search(self.topic, clause, re.IGNORECASE):
+                continue
+            matches = {
+                kind
+                for kind, pattern in (
+                    ("documented-intent", self.support),
+                    ("documented-opposition", self.oppose),
+                )
+                for match in re.finditer(pattern, clause, re.IGNORECASE)
+                if not NEGATED.search(clause[: match.start()])
+            }
+            if matches and not uncertain:
+                kinds.update(matches)
+            elif matches or uncertain or INTENT.search(clause):
+                kinds.add("documented-uncertainty")
+        return sorted(kinds)
 
     def candidate(self, evidence):
         has_intent = any(ref["kind"] == "documented-intent" for ref in evidence)
@@ -95,10 +136,14 @@ SIGNALS = (
         "keep-preview-visible",
         "编辑过程中持续看到作品，有利于核对修改结果。",
         "打开编辑控件并修改一项内容后，用户还能看到作品及变化吗？",
-        r"(?:预览|作品|画布).{0,20}(?:可见|遮挡|看得到|看见|看清|焦点|优先)"
-        r"|(?:突出|优先).{0,12}(?:预览|作品|画布)"
-        r"|\b(?:preview|canvas)\b.{0,24}\b(?:visible|in view|unobstructed)\b"
-        r"|\b(?:see|visible|prioriti[sz]e)\b.{0,24}\b(?:preview|canvas)\b",
+        rf"{PREVIEW}|\b(?:preview|canvas)\b",
+        rf"(?:保持|确保|保证|始终让){PREVIEW}(?:持续)?可见"
+        rf"|{PREVIEW}(?:应当|应该|必须)?(?:保持|始终|持续)可见"
+        rf"|(?:避免|防止|不得|不应).{{0,12}}(?:遮挡|遮住|盖住)(?:当前)?{PREVIEW}"
+        r"|\b(?:keep|ensure) (?:the )?(?:work )?(?:preview|canvas) (?:visible|in view|unobstructed)\b",
+        rf"(?:隐藏|关闭|移除|遮挡|遮住|盖住)(?:当前)?{PREVIEW}"
+        rf"|{PREVIEW}(?:不必|无需|不应|不得)(?:保持)?可见"
+        r"|\b(?:hide|remove|disable) (?:the )?(?:work )?(?:preview|canvas)\b",
         r"<(?:[\w.-]*Preview|Canvas)\b|\b(?:class(?:Name)?|id|aria-label)\s*=\s*['\"][^'\"]{0,50}\b(?:preview|canvas)\b",
     ),
     Signal(
@@ -106,9 +151,17 @@ SIGNALS = (
         "reveal-advanced-on-demand",
         "起步操作保持易找，熟手能自行进入高级操作。",
         "用户完成基本操作后，能在无提示下找到并完成一个高级动作吗？",
-        r"(?:高级|专业|低频).{0,16}(?:展开|按需|折叠|收起|更多)"
-        r"|(?:展开|按需|折叠|收起).{0,16}(?:高级|专业|低频)"
-        r"|\badvanced\b.{0,24}\b(?:expand|collapse|on demand|disclos\w*)\b",
+        rf"{ADVANCED}|\b{ADVANCED_EN}\b",
+        rf"{ON_DEMAND}{ADVANCED}|{ADVANCED}(?:必须|应当|应该|应|可)?{ON_DEMAND}"
+        rf"|\b(?:reveal|show|expand) (?:the )?{ADVANCED_EN} on demand\b"
+        rf"|\b{ADVANCED_EN} (?:must |should |are )?(?:only )?(?:be )?(?:shown|expanded) on demand\b"
+        rf"|\b{ADVANCED_EN} (?:must be |should be |are )?collapsed by default\b",
+        rf"{ALWAYS_OPEN}{ADVANCED}|{ADVANCED}(?:必须|应当|应该|应)?{ALWAYS_OPEN}"
+        rf"|{REJECT}按需(?:展开|显示|打开){ADVANCED}"
+        rf"|{ADVANCED}{REJECT}按需(?:展开|显示|打开)"
+        rf"|默认不(?:收起|折叠){ADVANCED}|{ADVANCED}(?:默认不|不能|不得)(?:收起|折叠)"
+        rf"|\b(?:always (?:show|expand) (?:the )?{ADVANCED_EN}|"
+        rf"{ADVANCED_EN} (?:must be |should be |are )?(?:always (?:shown|visible|expanded)|expanded by default))\b",
         r"<(?:details|Disclosure|Accordion|AdvancedOptions)\b",
     ),
     Signal(
@@ -116,8 +169,11 @@ SIGNALS = (
         "one-clear-primary-action",
         "清楚的首要动作帮助用户从当前状态开始操作。",
         "进入这个界面后，用户首次会选择哪项操作，原因是什么？",
-        r"(?:首要|主要|主按钮|主操作).{0,16}(?:动作|操作|按钮|可见|突出|显示)"
-        r"|\bprimary (?:action|button|cta)\b",
+        rf"{PRIMARY}|\bprimary (?:action|button|cta)\b",
+        rf"(?:优先显示|突出|明确标记|清楚呈现){PRIMARY}"
+        rf"|{PRIMARY}(?:应当|应该|必须)?(?:突出显示|保持可见)"
+        r"|\b(?:highlight|prioriti[sz]e|clearly show) (?:the )?primary (?:action|button|cta)\b",
+        rf"(?:隐藏|弱化|移除){PRIMARY}|\b(?:hide|remove|de-emphasi[sz]e) (?:the )?primary (?:action|button|cta)\b",
         r"(?:\bvariant\s*=\s*['\"]primary['\"]|\b(?:class|className)\s*=\s*['\"][^'\"]{0,50}\b(?:btn-primary|primary-action)\b)",
     ),
     Signal(
@@ -125,8 +181,10 @@ SIGNALS = (
         "keep-keyboard-focus-visible",
         "键盘用户需要知道当前操作位置。",
         "只用键盘完成代表任务时，每一步都能看到当前焦点吗？",
-        r"(?:键盘|焦点).{0,20}(?:可见|指示|提示|轮廓)"
-        r"|\b(?:keyboard|focus)\b.{0,24}\b(?:visible|indicat\w*|outline)\b",
+        rf"{KEYBOARD}|\b(?:keyboard )?focus (?:indicator|outline)\b",
+        rf"(?:保留|显示|突出){KEYBOARD}|{KEYBOARD}(?:应当|应该|必须)?保持可见"
+        r"|\b(?:show|keep|retain) (?:the )?(?:keyboard )?focus (?:indicator|outline)\b",
+        rf"(?:隐藏|移除|取消){KEYBOARD}|\b(?:hide|remove) (?:the )?(?:keyboard )?focus (?:indicator|outline)\b",
         r":focus-visible\b",
     ),
     Signal(
@@ -134,8 +192,10 @@ SIGNALS = (
         "reuse-system-icons",
         "已有组件和图标保持常用动作的视觉识别一致。",
         "检查同一动作的各界面和状态时，图标含义和辨识度是否一致？",
-        r"(?:沿用|复用|统一|使用).{0,20}(?:品牌|系统|组件库).{0,10}图标"
-        r"|\b(?:brand|design system|shared) icons?\b",
+        rf"{SYSTEM_ICON}|\b(?:brand|design system|shared) icons?\b",
+        rf"(?:沿用|复用|统一使用|使用){SYSTEM_ICON}"
+        r"|\b(?:re-?use|use|retain) (?:the )?(?:brand|design system|shared) icons?\b",
+        rf"(?:弃用|替换|移除){SYSTEM_ICON}|\b(?:replace|remove) (?:the )?(?:brand|design system|shared) icons?\b",
         r"<(?:BrandIcon|SystemIcon)\b",
     ),
     Signal(
@@ -143,8 +203,11 @@ SIGNALS = (
         "group-related-actions",
         "相近位置便于按任务顺序识别同组动作。",
         "弱化颜色后，用户能从距离和对齐辨清组内与组间动作吗？",
-        r"(?:同组|相关).{0,15}(?:动作|操作).{0,16}(?:成组|分组|对齐|间距|并排)"
-        r"|\bgroup related actions\b",
+        r"(?:同组|相关)(?:的)?(?:动作|操作)|\brelated actions\b",
+        r"(?:将|把)?(?:同组|相关)(?:的)?(?:动作|操作)(?:集中|成组|分组|一起|对齐|并排)"
+        r"|(?:集中|归组|对齐)(?:同组|相关)(?:的)?(?:动作|操作)|\bgroup related actions\b",
+        r"(?:分散|分开)(?:同组|相关)(?:的)?(?:动作|操作)"
+        r"|(?:同组|相关)(?:的)?(?:动作|操作)(?:分开|分散)|\b(?:separate|scatter) related actions\b",
         r"\b(?:role\s*=\s*['\"]toolbar['\"]|class(?:Name)?\s*=\s*['\"][^'\"]{0,50}\baction-group\b)",
     ),
 )
@@ -243,29 +306,24 @@ def extract(repo, requested, surface):
         materials.append(location(path, role, surface, kind))
         recorded_roles.add(role)
         suppressed = 0
-        counts = dict.fromkeys((*signals, "incidental"), 0)
+        counts = {"incidental": 0}
         for line_no, line in evidence_lines(content, role):
             if SENSITIVE.search(line) or CONTROL.search(line):
                 suppressed += 1
                 continue
             for signal in SIGNALS:
                 if role == "ui":
-                    matches = re.search(signal.implementation, line, re.IGNORECASE)
-                    kind = "current-implementation"
-                else:
-                    matches = INTENT.search(line) and re.search(
-                        signal.intent, line, re.IGNORECASE
+                    kinds = (
+                        ["current-implementation"]
+                        if re.search(signal.implementation, line, re.IGNORECASE)
+                        else []
                     )
-                    kind = "documented-intent"
-                if (
-                    role != "ui"
-                    and signal.key == "product.focus"
-                    and OPPOSING_FOCUS.search(line)
-                ):
-                    matches = False
-                if matches:
-                    counts[signal.key] += 1
-                    if counts[signal.key] <= REF_LIMIT:
+                else:
+                    kinds = signal.document_kinds(line)
+                for kind in kinds:
+                    bucket = (signal.key, kind)
+                    counts[bucket] = counts.get(bucket, 0) + 1
+                    if counts[bucket] <= REF_LIMIT:
                         signals[signal.key].append(
                             location(path, role, surface, kind, line_no)
                         )
@@ -317,14 +375,50 @@ def extract(repo, requested, surface):
             "reason": "CLI 未观察渲染；布局、层级和操作效果待验",
         }
     )
+    candidates, review = assess_signals(signals)
     return {
         "surface": surface,
         "materials": materials,
-        "candidates": [
-            signal.candidate(signals[signal.key])
-            for signal in SIGNALS
-            if signals[signal.key]
-        ],
+        "candidates": candidates,
+        "review": review,
         "incidental": incidental,
         "gaps": gaps,
     }
+
+
+def assess_signals(signals):
+    candidates, review = [], []
+    for signal in SIGNALS:
+        evidence = signals[signal.key]
+        document = [ref for ref in evidence if ref["kind"] != "current-implementation"]
+        kinds = {ref["kind"] for ref in document}
+        has_support = "documented-intent" in kinds
+        if "documented-opposition" in kinds:
+            review.append(
+                {
+                    "key": signal.key,
+                    "status": "conflict" if has_support else "opposed",
+                    "evidence": document,
+                }
+            )
+            continue
+        if "documented-uncertainty" in kinds:
+            review.append(
+                {
+                    "key": signal.key,
+                    "status": "uncertain",
+                    "evidence": [
+                        ref
+                        for ref in document
+                        if ref["kind"] == "documented-uncertainty"
+                    ],
+                }
+            )
+            if not has_support:
+                continue
+        supporting = [
+            ref for ref in evidence if ref["kind"] != "documented-uncertainty"
+        ]
+        if supporting:
+            candidates.append(signal.candidate(supporting))
+    return candidates, review

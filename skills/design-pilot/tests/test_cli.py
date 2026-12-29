@@ -251,6 +251,141 @@ class CliTests(unittest.TestCase):
         self.assertIn("missing.png", [item["scope"] for item in report["gaps"]])
         self.assertIn("visual-validation", [item["scope"] for item in report["gaps"]])
 
+    def test_extract_credits_clear_directional_support(self):
+        self.put(
+            "DESIGN.md",
+            "必须按需展开高级操作。\n"
+            "默认收起高级设置，保留可见的手动编辑入口。\n"
+            "预览中的作品保持可见，避免参数面板遮住作品。\n",
+        )
+        report = self.run_cli("extract", "--design", "DESIGN.md", "--surface", "editor")
+        candidates = {item["key"]: item for item in report["candidates"]}
+        self.assertEqual(report["review"], [])
+        for key, lines in (("product.controls", [1, 2]), ("product.focus", [3])):
+            candidate = candidates[key]
+            self.assertEqual(candidate["basis"], "documented-intent")
+            self.assertEqual([ref["line"] for ref in candidate["evidence"]], lines)
+            self.assertTrue(
+                all(ref["kind"] == "documented-intent" for ref in candidate["evidence"])
+            )
+
+    def test_extract_preserves_opposition_uncertainty_and_conflicting_lines(self):
+        self.put("editor.html", "<details><summary>Advanced</summary></details>\n")
+        cases = [
+            ("必须始终展开高级操作。", "opposed", [(1, "documented-opposition")]),
+            ("高级设置默认展开。", "opposed", [(1, "documented-opposition")]),
+            ("禁止按需展开高级操作。", "opposed", [(1, "documented-opposition")]),
+            ("不支持按需展开高级操作。", "opposed", [(1, "documented-opposition")]),
+            ("必须始终显示高级选项。", "opposed", [(1, "documented-opposition")]),
+            ("高级操作默认全部展开。", "opposed", [(1, "documented-opposition")]),
+            (
+                "必须始终展开而非按需展开高级操作。",
+                "uncertain",
+                [(1, "documented-uncertainty")],
+            ),
+            ("高级操作是否按需展开？", "uncertain", [(1, "documented-uncertainty")]),
+            ("必须展开高级操作。", "uncertain", [(1, "documented-uncertainty")]),
+            (
+                "必须按需展开高级操作。\n必须始终展开高级操作。",
+                "conflict",
+                [(1, "documented-intent"), (2, "documented-opposition")],
+            ),
+            (
+                "必须始终展开高级操作；必须按需展开高级操作。",
+                "conflict",
+                [(1, "documented-intent"), (1, "documented-opposition")],
+            ),
+            (
+                "必须按需展开高级操作。\n" * 9 + "必须始终展开高级操作。",
+                "conflict",
+                [(line, "documented-intent") for line in range(1, 9)]
+                + [(10, "documented-opposition")],
+            ),
+        ]
+        for text, status, evidence in cases:
+            with self.subTest(status=status, evidence=evidence):
+                self.put("DESIGN.md", text)
+                report = self.run_cli(
+                    "extract", "--design", "DESIGN.md", "--ui", "editor.html"
+                )
+                self.assertNotIn(
+                    "product.controls", [item["key"] for item in report["candidates"]]
+                )
+                review = next(
+                    item
+                    for item in report["review"]
+                    if item["key"] == "product.controls"
+                )
+                self.assertEqual(review["status"], status)
+                self.assertEqual(
+                    [(ref["line"], ref["kind"]) for ref in review["evidence"]], evidence
+                )
+                self.assertTrue(
+                    all(ref["path"] == "DESIGN.md" for ref in review["evidence"])
+                )
+                self.assertNotIn(text, json.dumps(report, ensure_ascii=False))
+
+    def test_extract_does_not_credit_negated_focus_or_icon_verb(self):
+        self.put("DESIGN.md", "编辑时必须隐藏预览。\n必须不使用品牌图标。\n")
+        report = self.run_cli("extract", "--design", "DESIGN.md")
+        self.assertEqual(report["candidates"], [])
+        self.assertEqual(
+            [
+                (row["key"], row["status"], row["evidence"][0]["line"])
+                for row in report["review"]
+            ],
+            [("product.focus", "opposed", 1), ("brand.icon", "uncertain", 2)],
+        )
+
+    def test_invalid_yaml_construction_is_redacted_for_all_inputs(self):
+        config = ".design-pilot/config.yaml"
+        marker = "MARKER_PRIVATE"
+        path = self.put(config, f"schema: !!bool {marker}\n")
+        error = self.run_cli("profile", "check", code=2)
+        self.assertIn(config, error)
+        self.assertIn("YAML", error)
+        self.assertNotIn(marker, error)
+        self.assertEqual(path.read_text(), f"schema: !!bool {marker}\n")
+
+        self.put(config, {"schema": 1})
+        override = self.put(
+            "trial.yml", f"preferences: {{focus: !!timestamp {marker}}}\n"
+        )
+        for option in ("trial.yml", "-"):
+            error = self.run_cli(
+                "profile",
+                "check",
+                "--override",
+                option,
+                stdin=override.read_text() if option == "-" else None,
+                code=2,
+            )
+            self.assertIn("YAML", error)
+            self.assertIn("stdin" if option == "-" else "trial.yml", error)
+            self.assertNotIn(marker, error)
+        self.assertEqual(
+            override.read_text(), f"preferences: {{focus: !!timestamp {marker}}}\n"
+        )
+
+        self.put(config, {"schema": 1, "extends": "custom@1.0.0"})
+        library = self.base / "releases"
+        release = self.put(
+            "custom/1.0.0.yaml", f"schema: !!bool {marker}\n", repo=library
+        )
+        digest = hashlib.sha256(release.read_bytes()).hexdigest()
+        index = self.put(
+            "index.yaml",
+            {"schema": 1, "releases": {"custom@1.0.0": digest}},
+            repo=library,
+        )
+        original_index = index.read_bytes()
+        error = self.run_cli("profile", "check", "--library", str(library), code=2)
+        self.assertIn("custom@1.0.0", error)
+        self.assertIn("YAML", error)
+        self.assertNotIn(marker, error)
+        self.assertEqual(release.read_text(), f"schema: !!bool {marker}\n")
+        self.assertEqual(index.read_bytes(), original_index)
+
     def test_invalid_configs_do_not_echo_input_or_mutate(self):
         cases = [
             ("schema: 1\nschema: 2", "重复键"),
