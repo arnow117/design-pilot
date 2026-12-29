@@ -76,6 +76,19 @@ fi
 - [从两个仓库演练提取、采纳、比较和回退](skills/design-pilot/README.md)
 - [配置格式、版本与优先级](skills/design-pilot/references/profile-format.md)
 
+## 评测与改进技能
+
+想试试 Agent 会不会根据任务改变设计方案？从 [J02 的两份选色请求](evals/judgment/J02.md)开始。一次要找灵感，一次要准确交付色值。按[评测指南](evals/README.md)分开作答，再用[主持人判据](evals/judgment/guide.md)核对。完整仓库提供 8 道判断题和 3 道可渲染的视觉任务。
+
+要改进技能本身，可以在 Codex 里这样说，Claude Code 使用 `/design-pilot evolve`。
+
+```text
+$design-pilot evolve 同事反馈：收起高级操作后，连续核单要反复展开菜单。
+请检查现有规则，给一个相反场景，判断该改通用方法还是只改这个项目。先不写入。
+```
+
+[Evolve](skills/design-pilot/references/evolve.md) 是现有技能的维护入口，由助手处理。单独安装也可以用自己的案例。选择回归检查见[测试指南](docs/testing.md)。
+
 ## 更新与贡献
 
 在干净的 `main` 上执行 `git pull --ff-only`，重新打开会话即可使用链接指向的新版本。每台电脑独立更新。Design Pilot 可单独使用，也能把设计决定和复验证据[交给 SDLC Pilot](skills/design-pilot/references/workflows.md#sdlc-交接)。

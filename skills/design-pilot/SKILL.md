@@ -4,6 +4,7 @@ description: >-
   从限定的产品、设计和界面证据提取可复用的设计取舍，或用同一套取舍创建设计、优化界面、
   匿名评审和复验。适用于「梳理并在另一仓复用界面规则」「设计一个界面」
   「优化现有界面」「盲评候选并复验」「为什么这页这样设计」等请求。
+  也支持用明确的维护请求、`$design-pilot evolve` 或 `/design-pilot evolve` 轻量维护技能自身。
 ---
 
 # Design Pilot
@@ -19,6 +20,9 @@ description: >-
 | 优化现有界面 | [Improve](references/workflows.md#improve) | 可复现基线、保留项、删减项和前后对照 |
 | 评选或评审候选 | [Review](references/workflows.md#review) | 记录隔离条件、冻结观察、任务对照与主设计师裁决 |
 | 复验一个决定 | [Validate](references/workflows.md#validate) | 清楚区分已观察、失败和待验，保留来源与复验条件 |
+| 明确要求维护 Design Pilot 自身，或调用 `$design-pilot evolve`、`/design-pilot evolve` | [Evolve](references/evolve.md) | 改前行为、依据、范围、反例与采用、调整或放弃的结论 |
+
+选中 Evolve 时直接按维护说明推进。以下步骤用于设计、取证、评审与复验。
 
 1. 确认任务、使用对象、范围和已确认的必要条件。已有产品承诺、设计系统及可访问性要求从原处引用。两个必要条件冲突时记录来源、影响和所需决定，继续独立可推进的部分。
 2. 用技能根下的 CLI，显式传入目标 Repo。阅读 [README](README.md) 的可执行入口。对每个已确认的 surface 分别解析，点号和斜线均为标识的一部分。范围不明时使用 Repo 默认并标明缺口。配置缺席时沿用项目约定。
