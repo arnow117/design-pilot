@@ -35,9 +35,9 @@
       "engineering_context_ref": ".sdlc-v1/context/FEAT-profile.engineering.md",
       "id": "FEAT-profile",
       "release": {
-        "at": null,
-        "commit": null,
-        "status": "pending"
+        "at": "2026-12-29T12:25:11Z",
+        "commit": "d6de6981505d852440fe10d5f9438ed485687f5c",
+        "status": "released"
       },
       "requirement_id": "REQ-profile",
       "review": {
@@ -45,7 +45,7 @@
         "by": "reviewer",
         "decision": "approved"
       },
-      "status": "reviewed",
+      "status": "released",
       "tasks": {
         "TASK-profile": {
           "depends_on": [],
@@ -55,7 +55,7 @@
           "updated_at": "2026-12-29T09:31:08Z"
         }
       },
-      "updated_at": "2026-12-29T12:23:11Z",
+      "updated_at": "2026-12-29T12:25:11Z",
       "validation": {
         "at": "2026-12-29T12:20:51Z",
         "command": "uv run --offline --no-project --python '>=3.10' --with pyyaml python -B -m unittest discover -s skills/design-pilot/tests -v",
@@ -84,9 +84,9 @@
       "id": "REQ-profile",
       "priority": "P2",
       "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
-      "status": "validated",
+      "status": "released",
       "title": "从现有项目提取并复用设计取舍",
-      "updated_at": "2026-12-29T12:23:11Z"
+      "updated_at": "2026-12-29T12:25:11Z"
     }
   },
   "state_format": "sdlc-lightweight-state-v1",
