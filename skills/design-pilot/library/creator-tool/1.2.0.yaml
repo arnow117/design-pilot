@@ -1,0 +1,21 @@
+schema: 1
+id: creator-tool
+version: "1.2.0"
+intent: 让新手从自己的素材开始，留出主动修改作品的空间。
+lenses:
+  primary: humanist
+  challenger: functionalist
+  explorer: experimental
+preferences:
+  focus:
+    prefer: work
+    why: 创作者需要持续看到正在修改的作品。
+    check: 修改一项参数时，变化发生在哪里？
+  controls:
+    prefer: progressive
+    why: 先做出结果，再按需展开专业能力。
+    check: 无提示时能否找到手动修改入口？
+  density:
+    prefer: relaxed
+    why: 给作品和起步动作留出空间。
+    check: 能否定位已有草稿和新建入口？

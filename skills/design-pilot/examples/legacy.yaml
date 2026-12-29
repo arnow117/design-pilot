@@ -1,0 +1,14 @@
+schema: 1
+extends: creator-tool@1.2.0
+preferences:
+  density:
+    prefer: balanced
+    why: 默认界面同时显示作品和最近草稿。
+    check: 能否找到继续编辑入口并看清当前作品？
+surfaces:
+  editor:
+    preferences:
+      density:
+        prefer: compact
+        why: 对照相邻轨道时需要保留更多可见行。
+        check: 能否准确选中相邻轨道上的目标片段？

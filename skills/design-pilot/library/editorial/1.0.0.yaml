@@ -1,0 +1,12 @@
+kind: aesthetic
+id: editorial
+version: "1.0.0"
+preferences:
+  arrangement:
+    prefer: single-row
+    why: 横向排列方便连续扫视同组动作。
+    check: 窄屏下能否辨清同组动作而不遮挡作品？
+  spacing:
+    prefer: toolbar.gap.regular
+    why: 保持同组操作可区分，间距取用项目现有约定。
+    check: 弱化颜色后仍能辨清相邻动作吗？

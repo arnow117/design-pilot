@@ -27,17 +27,17 @@
         "by": null,
         "decision": "pending"
       },
-      "status": "planned",
+      "status": "in_progress",
       "tasks": {
         "TASK-profile": {
           "depends_on": [],
           "id": "TASK-profile",
-          "status": "todo",
+          "status": "done",
           "title": "实现并验证本地 Design Pilot",
-          "updated_at": "2026-12-29T08:22:15Z"
+          "updated_at": "2026-12-29T08:41:21Z"
         }
       },
-      "updated_at": "2026-12-29T08:22:15Z",
+      "updated_at": "2026-12-29T08:41:21Z",
       "validation": {
         "at": null,
         "command": null,
@@ -68,7 +68,7 @@
       "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
       "status": "in_delivery",
       "title": "从现有项目提取并复用设计取舍",
-      "updated_at": "2026-12-29T08:22:15Z"
+      "updated_at": "2026-12-29T08:41:21Z"
     }
   },
   "state_format": "sdlc-lightweight-state-v1",

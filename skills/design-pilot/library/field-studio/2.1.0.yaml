@@ -1,0 +1,8 @@
+kind: brand
+id: field-studio
+version: "2.1.0"
+preferences:
+  icon:
+    prefer: toolbar.icon.standard
+    why: 沿用品牌已有图标的笔画和比例。
+    check: 在实际背景和状态下能否辨认各动作？

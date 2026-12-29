@@ -1,0 +1,21 @@
+schema: 2
+profiles:
+  product: creator-tool@2.0.0
+  brand: field-studio@2.1.0
+  platform: touch-editor@1.0.0
+  aesthetic: editorial@1.0.0
+preferences:
+  product.controls:
+    prefer: keep-common-actions-visible
+    why: 剪辑时需要反复访问替换和裁剪。
+    check: 选中片段后，能直接找到替换和裁剪吗？
+surfaces:
+  editor.narrow:
+    preferences:
+      product.controls:
+        prefer: top-two-and-more
+        why: 优先显示替换和裁剪，为预览留出空间。
+        check: 能直接替换或裁剪，并通过更多完成调速吗？
+  cover:
+    preferences:
+      aesthetic.arrangement: null

@@ -1,0 +1,8 @@
+schema: 1
+releases:
+  creator-tool@1.2.0: 514a32fd3e3530a355b3cfd224bae1d6b80ea1328e1b1795cab6beb830e15bf4
+  creator-tool@1.3.0: 9001f61f0e91abc585d4bd8dfa6475df1711bbbbe99dd3f980da2f067eaf0e86
+  creator-tool@2.0.0: e6b6cf8034b8b4a113f0ff62e2cad7093d5fb731ec872678aeae05842f671e5c
+  editorial@1.0.0: 88952fdb6adb278a034a7494dc0dfedbbf41e62173dbee5b0ca9546ffb2152f7
+  field-studio@2.1.0: 0a90149d8691fba98cfea9552fe5955d43cf886ae0ec35fa32e620599ea2667f
+  touch-editor@1.0.0: 624d3864b0afe557b072fcaf17a120eab773a6b258d5824056b0067e11c88396

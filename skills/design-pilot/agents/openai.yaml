@@ -1,0 +1,4 @@
+interface:
+  display_name: "设计领航"
+  short_description: "提取并复用界面取舍，创建设计、优化、盲评与复验"
+  default_prompt: "用 $design-pilot 处理这个界面任务。先确认任务、范围与现有约定，再给出有依据的设计取舍和复验办法。"

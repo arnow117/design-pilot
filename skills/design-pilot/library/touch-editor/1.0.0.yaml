@@ -1,0 +1,8 @@
+kind: platform
+id: touch-editor
+version: "1.0.0"
+preferences:
+  input:
+    prefer: independent-hit-targets
+    why: 按项目平台约定检验命中范围，兼顾窄屏和触控。
+    check: 相邻动作的边缘点击会不会触发另一项？
