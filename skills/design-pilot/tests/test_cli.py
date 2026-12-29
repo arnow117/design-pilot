@@ -325,6 +325,71 @@ class CliTests(unittest.TestCase):
                 )
                 self.assertNotIn(text, json.dumps(report, ensure_ascii=False))
 
+    def test_extract_conflicts_in_adjacent_clauses_and_explicit_lines(self):
+        cases = [
+            ("高级操作按需展开，实际必须始终展开。", 1, 1),
+            ("高级操作必须始终展开，实际必须按需展开。", 1, 1),
+            ("高级操作按需展开。\n高级操作必须始终保持为展开状态。", 1, 2),
+            ("高级操作必须始终保持为展开状态。\n高级操作按需展开。", 2, 1),
+        ]
+        for number, (text, support, opposition) in enumerate(cases, start=1):
+            with self.subTest(case=number):
+                self.put("DESIGN.md", text)
+                report = self.run_cli(
+                    "extract", "--design", "DESIGN.md", "--surface", "editor"
+                )
+                self.assertNotIn(
+                    "product.controls", [item["key"] for item in report["candidates"]]
+                )
+                self.assertEqual(
+                    report["review"],
+                    [
+                        {
+                            "key": "product.controls",
+                            "status": "conflict",
+                            "evidence": [
+                                {
+                                    "kind": kind,
+                                    "line": line,
+                                    "path": "DESIGN.md",
+                                    "role": "design",
+                                    "surface": "editor",
+                                }
+                                for line, kind in sorted(
+                                    [
+                                        (support, "documented-intent"),
+                                        (opposition, "documented-opposition"),
+                                    ]
+                                )
+                            ],
+                        }
+                    ],
+                )
+
+    def test_extract_omitted_controls_topic_stays_within_adjacent_clause(self):
+        cases = [
+            "高级操作按需展开，预览必须始终展开。",
+            "预览必须始终展开，高级操作按需展开。",
+            "高级操作按需展开，滤镜面板必须始终展开。",
+            "高级操作按需展开，预览先缩小，实际必须始终展开。",
+            "高级操作按需展开。实际必须始终展开。",
+            "高级操作按需展开。\n实际必须始终展开。",
+        ]
+        for number, text in enumerate(cases, start=1):
+            with self.subTest(case=number):
+                self.put("DESIGN.md", text)
+                report = self.run_cli("extract", "--design", "DESIGN.md")
+                controls = next(
+                    item
+                    for item in report["candidates"]
+                    if item["key"] == "product.controls"
+                )
+                self.assertEqual(controls["basis"], "documented-intent")
+                self.assertEqual([ref["line"] for ref in controls["evidence"]], [1])
+                self.assertNotIn(
+                    "product.controls", [item["key"] for item in report["review"]]
+                )
+
     def test_extract_does_not_credit_negated_focus_or_icon_verb(self):
         self.put("DESIGN.md", "编辑时必须隐藏预览。\n必须不使用品牌图标。\n")
         report = self.run_cli("extract", "--design", "DESIGN.md")

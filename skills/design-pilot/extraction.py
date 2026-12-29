@@ -38,7 +38,10 @@ SOURCE = TEXT | {
 IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 REF_LIMIT = 8
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-CLAUSE = re.compile(r"[^，,；;。！？!?]+[！？!?]?")
+CLAUSE = re.compile(r"([^，,；;。！？!?]+)([，,；;。！？!?]*)")
+CLAUSE_LEAD = (
+    r"(?:(?:但|而)?(?:实际(?:上)?|仍(?:然)?)|但|而|然而)?\s*(?:必须|应当|应该|应)?\s*"
+)
 UNCERTAIN = re.compile(
     r"是否|要不要|待定|待确认|尚未确定|未决定|考虑|可能|备选|试验|示例|举例|如果|假设|[？?]"
     r"|\b(?:may|might|could|whether|if|tbd|example|optional)\b",
@@ -57,7 +60,8 @@ ADVANCED = r"(?:(?:高级|专业|低频)(?:操作|设置|选项|功能|参数|�
 ADVANCED_EN = r"advanced (?:actions?|controls?|options?|settings?|features?)"
 ON_DEMAND = r"(?:按需(?:再)?(?:展开|显示|打开|呈现)|默认(?:先)?(?:收起|折叠|隐藏))"
 ALWAYS_OPEN = (
-    r"(?:(?:始终|一直|总是|默认)(?:保持|全部|直接)?(?:展开|显示|展示|打开|可见))"
+    r"(?:(?:始终|一直|总是|默认)(?:保持(?:为|在)?|全部|直接)?"
+    r"(?:展开|显示|展示|打开|可见)(?:状态)?)"
 )
 PRIMARY = r"(?:首要(?:动作|操作|按钮)|主要(?:动作|操作|按钮)|主操作|主按钮)"
 KEYBOARD = r"(?:键盘焦点(?:指示|轮廓)?|焦点(?:指示|轮廓))"
@@ -92,25 +96,51 @@ class Signal:
     support: str
     oppose: str
     implementation: str
+    continuation: tuple[tuple[str, str], ...] = ()
 
     def document_kinds(self, line):
         kinds = set()
         uncertain = UNCERTAIN.search(line)
-        for clause in CLAUSE.findall(line):
-            if not re.search(self.topic, clause, re.IGNORECASE):
+        can_continue = False
+        for clause, boundary in CLAUSE.findall(line):
+            clause = clause.strip()
+            explicit_topic = re.search(self.topic, clause, re.IGNORECASE)
+            if explicit_topic:
+                matches = {
+                    kind
+                    for kind, pattern in (
+                        ("documented-intent", self.support),
+                        ("documented-opposition", self.oppose),
+                    )
+                    for match in re.finditer(pattern, clause, re.IGNORECASE)
+                    if not NEGATED.search(clause[: match.start()])
+                }
+            elif can_continue:
+                # The entire clause must be a known bare predicate with no named subject.
+                matches = {
+                    kind
+                    for kind, pattern in self.continuation
+                    if re.fullmatch(rf"{CLAUSE_LEAD}{pattern}", clause, re.IGNORECASE)
+                }
+            else:
                 continue
-            matches = {
-                kind
-                for kind, pattern in (
-                    ("documented-intent", self.support),
-                    ("documented-opposition", self.oppose),
+
+            # Carry a complete, explicit statement across one comma on the same line.
+            can_continue = bool(
+                self.continuation
+                and explicit_topic
+                and len(matches) == 1
+                and not uncertain
+                and boundary in {",", "，"}
+                and re.fullmatch(
+                    rf"{CLAUSE_LEAD}(?:{self.support}|{self.oppose})",
+                    clause,
+                    re.IGNORECASE,
                 )
-                for match in re.finditer(pattern, clause, re.IGNORECASE)
-                if not NEGATED.search(clause[: match.start()])
-            }
+            )
             if matches and not uncertain:
                 kinds.update(matches)
-            elif matches or uncertain or INTENT.search(clause):
+            elif matches or (explicit_topic and (uncertain or INTENT.search(clause))):
                 kinds.add("documented-uncertainty")
         return sorted(kinds)
 
@@ -163,6 +193,10 @@ SIGNALS = (
         rf"|\b(?:always (?:show|expand) (?:the )?{ADVANCED_EN}|"
         rf"{ADVANCED_EN} (?:must be |should be |are )?(?:always (?:shown|visible|expanded)|expanded by default))\b",
         r"<(?:details|Disclosure|Accordion|AdvancedOptions)\b",
+        continuation=(
+            ("documented-intent", ON_DEMAND),
+            ("documented-opposition", ALWAYS_OPEN),
+        ),
     ),
     Signal(
         "product.action-hierarchy",

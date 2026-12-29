@@ -10,15 +10,6 @@
             ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
           },
           "normalization": "context-v1"
-        },
-        "validation": {
-          "algorithm": "sha256",
-          "at": "2026-12-29T09:02:12Z",
-          "documents": {
-            ".sdlc-v1/context/FEAT-profile.engineering.md": "5c6e1031951af1bd46ab8b2264968e6d4fff9d6d6b5c75d0f1e00308774ebbe9",
-            ".sdlc-v1/context/REQ-profile.product.md": "078009298f11bbdd829ef399385826d5129f08a96134572d4cde9cbd0a3e3c45"
-          },
-          "normalization": "context-v1"
         }
       },
       "branch": "feat/design-pilot",
@@ -32,9 +23,9 @@
       },
       "requirement_id": "REQ-profile",
       "review": {
-        "at": "2026-12-29T09:06:24Z",
-        "by": "reviewer",
-        "decision": "changes_requested"
+        "at": null,
+        "by": null,
+        "decision": "pending"
       },
       "status": "in_progress",
       "tasks": {
@@ -43,15 +34,15 @@
           "id": "TASK-profile",
           "status": "done",
           "title": "实现并验证本地 Design Pilot",
-          "updated_at": "2026-12-29T08:56:20Z"
+          "updated_at": "2026-12-29T09:10:12Z"
         }
       },
-      "updated_at": "2026-12-29T09:06:24Z",
+      "updated_at": "2026-12-29T09:10:12Z",
       "validation": {
-        "at": "2026-12-29T09:02:12Z",
-        "command": "uv run --offline --no-config --no-project --with pyyaml python -B -m unittest discover -s tests -v",
-        "commit": "175e7f245c04a94d08a1d07ca1d56d843dc6707c",
-        "result": "pass"
+        "at": null,
+        "command": null,
+        "commit": null,
+        "result": "pending"
       }
     }
   },
@@ -77,7 +68,7 @@
       "product_context_ref": ".sdlc-v1/context/REQ-profile.product.md",
       "status": "in_delivery",
       "title": "从现有项目提取并复用设计取舍",
-      "updated_at": "2026-12-29T09:06:24Z"
+      "updated_at": "2026-12-29T09:10:12Z"
     }
   },
   "state_format": "sdlc-lightweight-state-v1",
