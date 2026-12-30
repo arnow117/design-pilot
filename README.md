@@ -1,19 +1,26 @@
-# Design Pilot
+# ![Design Pilot](docs/images/design-pilot.jpg)
 
-给 Claude Code 和 Codex 使用的产品设计技能。它帮你设计界面、改进已有流程、组织匿名评审，还能把团队确认过的设计取舍带到下一个项目。
+**让 AI 说清设计取舍，把好决定留在项目里。**
 
-比如，在手机剪辑器里，工具栏应该放几个按钮？设计师希望常用操作随手可达，用户还需要看清画面。用本仓的示例配置，同一个问题在两种范围里有不同答案。
+Design Pilot 是给 **Codex 和 Claude Code** 的开源 UI/UX 技能。给它一张截图、一段需求或一个已有项目，它帮你比较方案、说清取舍，把团队认可的决定留给下一次设计。
 
-| 范围 | 设计决定 | 怎样验证 |
-| --- | --- | --- |
-| 编辑器默认 | 常用操作直接显示 | 选中片段后，能否直接找到替换和裁剪？ |
-| 窄屏编辑器 | 保留替换和裁剪，把调速收进「更多」 | 能否看到预览，并在没有提示的情况下完成调速？ |
+[安装](#安装) · [试试你的截图](#第一次使用) · [Design Profile](#design-profile) · [评测题库](evals/README.md) · [English](README.en.md)
 
-[示例配置](skills/design-pilot/examples/composition.yaml)记录了每项选择的理由和复验问题。命令行工具能解释哪条规则生效。用户能否找到调速，需要在真实界面上观察。
+## 为了多看一行画面，值得多点一次吗？
+
+> 手机上剪视频，我想看清构图，又要经常换镜头、裁画面。工具栏怎么放？
+
+![剪辑器设计示意。A 分两行显示替换、裁剪、调速、音量、滤镜和倒放。B 只显示替换、裁剪和更多，把省下的一行留给预览。](docs/images/editor.jpg)
+
+**这个场景我选 B。** 换镜头和裁剪都在手边，预览还能多留一行。代价是调速藏进了「更多」。如果这支片子需要反复调速，我会把调速放回第一层。
+
+怎么知道选对了？让人先换掉第二个镜头，再把它调到半速。别提示入口，观察他在哪里停住，最后检查变慢的是哪个镜头。**图上能看见布局差异，操作结果要在原型里验证。**
+
+这组概念图由 Design Pilot 规划、AI 生成。你可以用仓库里的[示例配置](skills/design-pilot/examples/composition.yaml)查看窄屏规则的理由和复验问题。
 
 ## 安装
 
-在 macOS 或 Linux 上克隆仓库。下面的命令只在入口空缺时创建链接，保留已有安装。按需执行对应宿主的步骤。
+在 macOS 或 Linux 上克隆仓库，再选一个宿主。同一个终端里运行下面两步，已有的技能目录或链接会保留。
 
 ```sh
 git clone https://github.com/arnow117/design-pilot.git
@@ -41,27 +48,49 @@ if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
 fi
 ```
 
-保留克隆目录，在要设计的项目里打开新会话。用 Codex 时输入 `$design-pilot`，用 Claude Code 时输入 `/design-pilot`，再写下你的任务。也可以把整个 [技能目录](skills/design-pilot/) 放到项目的技能目录，只在该项目中使用。
+保留克隆目录，在目标项目里打开新会话。只想在一个项目里用，也可以把整个 [design-pilot 目录](skills/design-pilot/) 复制到项目的技能目录。
 
 ## 第一次使用
 
-- **创作**　「为手机剪辑器设计一个窄屏工具栏。比较两种布局，说明各自牺牲了什么，以及你会选哪一种。」
-- **改进**　「看这张截图，找出最容易被误认为主操作的元素。保留必要功能，给出改前改后的对照任务。」
-- **评审**　「对这两版方案做盲评。先记录第一眼看到了什么，再让观察者完成同一个操作。」主持人先收集独立观察，主设计师再裁决。无法隔离评审上下文时，按普通走查记录。
-- **复用**　「从我指定的产品说明和界面文件里提取取舍，标出来源。把值得两个项目共用的规则列出来，等我确认。」
-- **选资源**　「新菜单要加展开反馈，旧抽屉快速开关时会跳回起点。分别能复用什么？只有 Design Pilot 时怎么查？」
+找一张你觉得「哪里不对」的截图，附图后复制这段。Claude Code 用户把开头换成 `/design-pilot`。
 
-设计时先用项目现有组件和约定。遇到具体缺口，Agent 可按[设计资源索引](skills/design-pilot/references/resources.md)找专项资料。完整技能目录自带 [Hallmark 风格检索和 Unslop 诊断资料](skills/design-pilot/references/visual-system.md#随包参考)，可离线使用。外部技能按需选用，例如新菜单可参考 `emil-design-eng`，已有抽屉可参考 `improve-animations`。
+```text
+$design-pilot 看这张截图。用户此刻最想做什么？第一眼最抢眼的东西帮到他了吗？
+只改一个地方，给出改前和改后的区别。保留现有品牌和功能，告诉我怎么验证。
+```
 
-方向开放时，可沿[用户动作找灵感](skills/design-pilot/references/inspiration.md)，用[方案探索](skills/design-pilot/references/exploration.md)比较首屏和一个会暴露取舍的后续状态。已选方向和定稿修改按指定范围推进，只求一稿时交付一稿。
+想再往前走一步，可以直接把下面的话交给助手。
 
-与 SDLC Pilot [联合使用](skills/design-pilot/references/workflows.md#sdlc-交接)时，Design Pilot 负责界面取舍、专项资源和审美评审。SDLC 决定是否做原型，负责交互演示与正式验收。已确认的规约仍由业务项目维护。
+| 你手上有 | 可以这样问 |
+| --- | --- |
+| 一个想法 | 设计一个手机书摘页。对比「先读原文」和「先看笔记」两种布局，翻到下一条时也给我看看。 |
+| 两份设计稿 | 帮我组织盲评。先收集第一眼看到的东西，再让评审者完成同一项任务，最后解释你选哪版。 |
+| 一套成熟产品 | 从我指定的页面和组件里找出新项目值得沿用的设计决定。列出证据和例外，等我确认。 |
+| 一个动效问题 | 抽屉展开到一半立刻关闭，画面会跳一下。先查项目现有做法，再找能复用的资源。 |
 
-详见[设计工作流](skills/design-pilot/references/workflows.md)和[取证与采纳](skills/design-pilot/references/evidence.md)。
+[设计工作流](skills/design-pilot/references/workflows.md)覆盖创作、改进、评审与复验。盲评需要隔离上下文，做不到时按普通走查记录。方向开放时，助手可以[按操作找灵感](skills/design-pilot/references/inspiration.md)，再用[同一个任务比较方案](skills/design-pilot/references/exploration.md)。
 
-## 试一次规则解析
+## Design Profile
 
-命令行工具需要 Python 3.10+ 和 PyYAML。下面使用 [uv](https://docs.astral.sh/uv/) 准备环境。首次安装依赖可能需要联网。请从仓库根目录运行。
+**把「为什么这样设计」跟代码放在一起。** 例如，团队希望常用工具直接可见，但窄屏剪辑器需要留出预览空间。把这条例外加入项目的 `.design-pilot/config.yaml`，它只在 `editor.narrow` 生效。
+
+```yaml
+# 摘自完整示例中的 surfaces 段
+surfaces:
+  editor.narrow:
+    preferences:
+      product.controls:
+        prefer: top-two-and-more
+        why: 优先显示替换和裁剪，为预览留出空间。
+        check: 能直接替换或裁剪，并通过更多完成调速吗？
+```
+
+不同仓库可以共用固定版本的产品、品牌、平台和审美规则，各自保留例外。私人偏好单独保存，独立评审后才按授权参考。CLI 不读取私人知识库。
+
+<details>
+<summary><strong>跑一次示例，查看窄屏规则覆盖了什么</strong></summary>
+
+在仓库根目录运行。需要 [uv](https://docs.astral.sh/uv/)、Python 3.10+ 和 PyYAML，首次准备依赖可能需要联网。示例配置只写进临时目录。
 
 ```sh
 (
@@ -76,41 +105,40 @@ fi
 )
 ```
 
-输出中的 `top-two-and-more` 来自窄屏例外。去掉 `--surface editor.narrow` 再运行，默认值为 `keep-common-actions-visible`。练习只写临时目录。
+窄屏结果为 `top-two-and-more`。去掉 `--surface editor.narrow` 再运行，默认值为 `keep-common-actions-visible`。这条命令可以验证规则来源和优先级。
 
-真实项目把确认过的选择存入各自的 `.design-pilot/config.yaml`，可组合产品、品牌、平台和审美四类固定版本的 Profile。私人偏好单独保存，独立评审完成后才可按授权参考。CLI 不读取私人知识库。
+</details>
 
-- [从两个仓库演练提取、采纳、比较和回退](skills/design-pilot/README.md)
-- [配置格式、版本与优先级](skills/design-pilot/references/profile-format.md)
+[从两个仓库演练提取、采纳和回退](skills/design-pilot/README.md) · [配置与优先级](skills/design-pilot/references/profile-format.md) · [取证与采纳](skills/design-pilot/references/evidence.md)
 
-## 评测与改进技能
+## 想知道它有没有用？
 
-完整仓库提供 11 道设计判断题、3 道视觉任务和 5 道审美专项题。按[评测指南](evals/README.md)挑一题即可开始。
+拿[工作台截图](evals/aesthetic/materials/desk.png)和 [A01 题面](evals/aesthetic/A01.md)，在两个新会话里用同一模型各做一次，只有一边加载 Design Pilot。收齐答案后再打开[判据](evals/aesthetic/guide.md)。哪一份能指到画面上的具体位置，说清可能造成的误读，并提出可验证的改法？
 
-- 想看 Agent 能否随任务改变方案？分别发送 [J02 的两份选色请求](evals/judgment/J02.md)，一次找灵感，一次准确交付色值。收齐后用[判断题判据](evals/judgment/guide.md)核对。
-- 想看 Agent 能否指出界面哪里值得改？发送 [A01](evals/aesthetic/A01.md) 的题面和[工作台截图](evals/aesthetic/materials/desk.png)。只发图和题面。收到清单后打开[审美专项判据](evals/aesthetic/guide.md)，逐项看它能否指出问题的位置和后果。
+完整[评测题库](evals/README.md)包含 11 道设计判断题、3 道视觉任务和 5 道审美专项题。比如 [J02](evals/judgment/J02.md) 用两种选色请求，检查助手能否分清找灵感和精确交付色值。
 
-要改进技能本身，可以在 Codex 里这样说，Claude Code 使用 `/design-pilot evolve`。
+遇到反例时，可以直接用 [Evolve](skills/design-pilot/references/evolve.md) 评估该改哪条规则。
 
 ```text
-$design-pilot evolve 同事反馈：收起高级操作后，连续核单要反复展开菜单。
-请检查现有规则，给一个相反场景，判断该改通用方法还是只改这个项目。先不写入。
+$design-pilot evolve 收起高级操作后，连续核单要反复展开菜单。
+请给一个相反场景，判断该改通用方法还是只改这个项目。先不写入。
 ```
 
-[Evolve](skills/design-pilot/references/evolve.md) 是现有技能的维护入口，由助手处理。单独安装也可以用自己的案例。选择回归检查见[测试指南](docs/testing.md)。
+## 资源与协作
+
+- **离线使用**　优先复用项目组件。完整技能目录自带 [Hallmark 风格检索与 Unslop 诊断资料](skills/design-pilot/references/visual-system.md#随包参考)，需要其他工具时查[设计资源索引](skills/design-pilot/references/resources.md)。
+- **接入开发流程**　Design Pilot 可以独立使用。与 [SDLC Pilot](https://github.com/arnow117/sdlc-pilot) [联合使用](skills/design-pilot/references/workflows.md#sdlc-交接)时，Design Pilot 提供设计取舍和复验证据，SDLC Pilot 负责原型安排、交互演示与正式验收。
 
 ## 更新与贡献
 
-在干净的 `main` 上执行 `git pull --ff-only`，重新打开会话即可使用链接指向的新版本。每台电脑独立更新。Design Pilot 可单独使用，也能把设计决定和复验证据[交给 SDLC Pilot](skills/design-pilot/references/workflows.md#sdlc-交接)。
+在干净的 `main` 上运行 `git pull --ff-only`，再打开新会话。每台电脑独立更新。[查看版本变化](CHANGELOG.md)
 
-改进技能时，请在分支中保留一个可复现的任务，说明原来的结果、希望改变的行为和应该保持不变的情况。改了共享 Profile 时，增加新版本并更新[索引](skills/design-pilot/library/index.yaml)，让旧项目仍能复现原来的结果。提交前从仓库根目录运行测试。
+欢迎带着一个可公开复现的案例提交改进。说明原来的结果、希望改变的行为和需要保留的反例。共享 Profile 有变更时请新增版本并更新[索引](skills/design-pilot/library/index.yaml)。提交前按[测试指南](docs/testing.md)选择回归检查，并在仓库根目录运行测试。
 
 ```sh
 uv run --no-project --python '>=3.10' --with pyyaml python -B \
   -m unittest discover -s skills/design-pilot/tests -v
 ```
-
-请用可公开的示例提交问题和改动，保留私人材料在本地。
 
 ## 许可证
 
