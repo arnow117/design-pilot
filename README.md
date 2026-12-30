@@ -53,6 +53,8 @@ fi
 
 设计时先用项目现有组件和约定。遇到具体缺口，Agent 可按[设计资源索引](skills/design-pilot/references/resources.md)找专项资料。完整技能目录自带 [Hallmark 风格检索和 Unslop 诊断资料](skills/design-pilot/references/visual-system.md#随包参考)，可离线使用。外部技能按需选用，例如新菜单可参考 `emil-design-eng`，已有抽屉可参考 `improve-animations`。
 
+方向开放时，可沿[用户动作找灵感](skills/design-pilot/references/inspiration.md)，用[方案探索](skills/design-pilot/references/exploration.md)比较首屏和一个会暴露取舍的后续状态。已选方向和定稿修改按指定范围推进，只求一稿时交付一稿。
+
 与 SDLC Pilot [联合使用](skills/design-pilot/references/workflows.md#sdlc-交接)时，Design Pilot 负责界面取舍、专项资源和审美评审。SDLC 决定是否做原型，负责交互演示与正式验收。已确认的规约仍由业务项目维护。
 
 详见[设计工作流](skills/design-pilot/references/workflows.md)和[取证与采纳](skills/design-pilot/references/evidence.md)。
@@ -83,7 +85,7 @@ fi
 
 ## 评测与改进技能
 
-完整仓库提供 8 道设计判断题、3 道视觉任务和 5 道审美专项题。按[评测指南](evals/README.md)挑一题即可开始。
+完整仓库提供 11 道设计判断题、3 道视觉任务和 5 道审美专项题。按[评测指南](evals/README.md)挑一题即可开始。
 
 - 想看 Agent 能否随任务改变方案？分别发送 [J02 的两份选色请求](evals/judgment/J02.md)，一次找灵感，一次准确交付色值。收齐后用[判断题判据](evals/judgment/guide.md)核对。
 - 想看 Agent 能否指出界面哪里值得改？发送 [A01](evals/aesthetic/A01.md) 的题面和[工作台截图](evals/aesthetic/materials/desk.png)。只发图和题面。收到清单后打开[审美专项判据](evals/aesthetic/guide.md)，逐项看它能否指出问题的位置和后果。

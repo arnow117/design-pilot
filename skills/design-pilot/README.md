@@ -4,6 +4,8 @@
 
 只想选工具或复用设计方法时，查看[设计资源索引](references/resources.md)。[视觉约定与离线示例](references/visual-system.md)使用随包 Hallmark 目录和 Unslop 快照，见[来源与许可](assets/NOTICE.md)。外部组件和检测器按需选用。Profile CLI 只负责规则解析与取证。
 
+方向仍开放时，可从[用户动作找灵感](references/inspiration.md)，用[方案探索](references/exploration.md)比较在同一任务和后续状态下的取舍。已定方向和局部编辑按指定范围推进。
+
 ## 轻量维护技能
 
 对助手说「`$design-pilot evolve`，根据这份脱敏的任务反馈，检查是否该修改 Improve 的收起操作建议」。也可用 `/design-pilot evolve` 或直接说明要维护 Design Pilot 自身。助手按 [Evolve](references/evolve.md) 先给依据、适用范围和反例，再依授权处理源码。

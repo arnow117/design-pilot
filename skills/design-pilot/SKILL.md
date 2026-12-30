@@ -16,7 +16,7 @@ description: >-
 | 用户需要 | 入口 | 最少交付 |
 | --- | --- | --- |
 | 梳理并复用界面规则 | [取证与采纳](references/evidence.md) | 明确材料范围，给带位置、证据等级、理由与复验问题的候选，由负责人采纳固定版本 |
-| 设计一个界面 | [Create](references/workflows.md#create) | 一句主张、同条件的可比较方案、取舍及可执行复验 |
+| 设计一个界面 | [Create](references/workflows.md#create) | 一句主张、关键取舍及可执行复验，有方向选择时做同条件对照 |
 | 优化现有界面 | [Improve](references/workflows.md#improve) | 可复现基线、保留项、删减项和前后对照 |
 | 评选或评审候选 | [Review](references/workflows.md#review) | 记录隔离条件、冻结观察、任务对照与主设计师裁决 |
 | 复验一个决定 | [Validate](references/workflows.md#validate) | 清楚区分已观察、失败和待验，保留来源与复验条件 |
@@ -27,7 +27,7 @@ description: >-
 
 1. 确认任务、使用对象、范围和已确认的必要条件。已有产品承诺、设计系统及可访问性要求从原处引用。两个必要条件冲突时记录来源、影响和所需决定，继续独立可推进的部分。
 2. 用技能根下的 CLI，显式传入目标 Repo。阅读 [README](README.md) 的可执行入口。对每个已确认的 surface 分别解析，点号和斜线均为标识的一部分。范围不明时使用 Repo 默认并标明缺口。配置缺席时沿用项目约定。
-3. 先复用项目已有解法。创作、改进或复验遇到具体缺口时，按[资源索引](references/resources.md)选用相关资料。匿名评审先按 [Review](references/workflows.md#review) 冻结观察，再由主持人对照专项检查。用[场景检查](references/scene-checks.md)验证主张与取舍，留意触控范围、间距和信息层级的相互影响。
+3. 先复用项目已有解法。界面结构或表达仍有选择时，可按需[查找灵感](references/inspiration.md)和[探索方向](references/exploration.md)。已选方案和局部修改按指定范围推进。遇到具体资源缺口时查[资源索引](references/resources.md)。匿名评审先按 [Review](references/workflows.md#review) 冻结观察，再由主持人对照专项检查。用[场景检查](references/scene-checks.md)验证主张与取舍，留意触控范围、间距和信息层级的相互影响。
 4. 用[审美视角和私人校准](references/workflows.md#审美视角与私人校准)观察仍有选择空间的决定。在已授权的私人任务中，按该节查找个人偏好。先完成团队判断与适用的匿名评审，再给私人建议。已释放的槽保持开放。由主设计师写下采用项、让步、理由和复验动作。
 5. 从 SDLC 接到设计任务时，由本技能选择专项资源，原型复用裁决。对已跟踪工作按[交接方式](references/workflows.md#sdlc-交接)提交证据。状态、写入、派工与外发依宿主权限和负责人的授权。
 
