@@ -100,10 +100,11 @@ Look for `top-two-and-more`. Remove `--surface editor.narrow` and rerun to see t
 
 Give [the same screenshot](evals/aesthetic/materials/desk.png) and [task A01](evals/aesthetic/A01.md) to two fresh sessions using the same model. Load Design Pilot in only one. Open the [rubric](evals/aesthetic/guide.md) after collecting both responses. Which one points to a specific visual problem, explains its impact, and proposes a testable fix?
 
-The [evaluation suite](evals/README.md) includes 11 judgment cases, 3 visual tasks, and 5 aesthetic exercises. Use [Evolve](skills/design-pilot/references/evolve.md) to investigate counterexamples before changing a shared rule. Detailed reference material and evaluation prompts are in Chinese.
+The [evaluation suite](evals/README.md) includes 11 judgment cases, 3 visual tasks, and 7 aesthetic exercises. Use [Evolve](skills/design-pilot/references/evolve.md) to investigate counterexamples before changing a shared rule. Detailed reference material and evaluation prompts are in Chinese.
 
 ## Resources and updates
 
+- For numbers that shift, awkward line breaks, or icons that look off-center, use the [typography guide](skills/design-pilot/references/typography.md) to choose a small change and test it.
 - The skill bundles [offline style search and visual diagnostics](skills/design-pilot/references/visual-system.md#随包参考). See the [resource index](skills/design-pilot/references/resources.md) for optional tools.
 - Use it independently or [hand off design decisions](skills/design-pilot/references/workflows.md#sdlc-交接) to [SDLC Pilot](https://github.com/arnow117/sdlc-pilot) for prototyping and acceptance.
 - Run `git pull --ff-only` on a clean `main` branch and start a new session. See the [changelog](CHANGELOG.md) and [testing guide](docs/testing.md) before contributing.

@@ -115,7 +115,7 @@ surfaces:
 
 拿[工作台截图](evals/aesthetic/materials/desk.png)和 [A01 题面](evals/aesthetic/A01.md)，在两个新会话里用同一模型各做一次，只有一边加载 Design Pilot。收齐答案后再打开[判据](evals/aesthetic/guide.md)。哪一份能指到画面上的具体位置，说清可能造成的误读，并提出可验证的改法？
 
-完整[评测题库](evals/README.md)包含 11 道设计判断题、3 道视觉任务和 5 道审美专项题。比如 [J02](evals/judgment/J02.md) 用两种选色请求，检查助手能否分清找灵感和精确交付色值。
+完整[评测题库](evals/README.md)包含 11 道设计判断题、3 道视觉任务和 7 道审美专项题。比如 [J02](evals/judgment/J02.md) 用两种选色请求，检查助手能否分清找灵感和精确交付色值。
 
 遇到反例时，可以直接用 [Evolve](skills/design-pilot/references/evolve.md) 评估该改哪条规则。
 
@@ -126,6 +126,7 @@ $design-pilot evolve 收起高级操作后，连续核单要反复展开菜单�
 
 ## 资源与协作
 
+- **排版精修**　遇到金额更新时跳动、标题断行或图标看着偏时，按[可见问题](skills/design-pilot/references/typography.md)查调整办法和反例。
 - **离线使用**　优先复用项目组件。完整技能目录自带 [Hallmark 风格检索与 Unslop 诊断资料](skills/design-pilot/references/visual-system.md#随包参考)，需要其他工具时查[设计资源索引](skills/design-pilot/references/resources.md)。
 - **接入开发流程**　Design Pilot 可以独立使用。与 [SDLC Pilot](https://github.com/arnow117/sdlc-pilot) [联合使用](skills/design-pilot/references/workflows.md#sdlc-交接)时，Design Pilot 提供设计取舍和复验证据，SDLC Pilot 负责原型安排、交互演示与正式验收。
 

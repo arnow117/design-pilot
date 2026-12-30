@@ -26,7 +26,7 @@
 | 查配色、字体、图表或交互惯例 | `ui-ux-pro-max` 的 `scripts/search.py`，按领域或技术栈检索 | 用下方方法缩小查询。没有资料时以项目 token 和真实内容做对照，把数值标为试验起点。 |
 | React 页面要复用表单、弹层或列表 | 项目组件和 `components.json`，再看 `shadcn` 的 `rules/composition.md`、`rules/forms.md` | 先找已有变体。复查标题、错误提示、键盘和焦点。缺少相应组件时描述所需语义，不擅自更换技术栈。 |
 | 已有页面显得杂乱、模板感强 | 随包 [Unslop](visual-system.md#unslop) | 在一屏上定位无助于分组或状态识别的重复装饰。一次移除一类，按[截图校对](scene-checks.md#截图校对)核对是否误删层级。 |
-| 文字换行或极端数据可读性存疑 | `impeccable` 的 `reference/typeset.md` 或 `reference/harden.md` | 用目标语言、真实长短文本、窄屏和放大状态检验行尾、遮挡和分组。 |
+| 混排断行、数字跳动、图标看着偏或版面主次不清 | 随包[排版与版式精修](typography.md) | 按症状选一处调整，用真实文本、窄屏和放大状态查误读。仍缺实现细节时按需查 `impeccable` 的 `reference/typeset.md` 或 `reference/harden.md`。 |
 | 新组件需要操作反馈 | `emil-design-eng` | 区分收到输入、处理中和完成。对照一次失败或迟到回执，确认反馈仍属于正确对象。 |
 | 现有动画跳变或吞掉输入 | `improve-animations` | 从过渡中途反向再重开，核对终态、焦点和减少动态效果。可逆开关要响应新意图，提交操作仍需防重。 |
 | 独立网页特效演示 | `ui-anime-fx` | 先确认实际库版本与效果机制。无法运行时说明预期画面和未验项。日常操作反馈走上面的组件路径。 |

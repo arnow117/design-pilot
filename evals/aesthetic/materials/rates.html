@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>礁岸旅舍 · 房价回放</title>
+  <style>
+    :root {
+      --preferred-font: "Helvetica Neue";
+      font: 15px/1.5 var(--preferred-font), system-ui, sans-serif;
+      color: #232b26;
+      background: #f2f3ee;
+    }
+    :root[data-font="fallback"] { --preferred-font: "Missing Rates Fixture Font"; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 600px; margin-inline: auto; padding: 30px 16px; }
+    h1, p, dl, dd { margin: 0; }
+    h1 { font-size: 24px; line-height: 1.25; }
+    header p { margin-top: 5px; color: #46534b; }
+    dl { margin-top: 22px; padding: 6px 15px; border: 1px solid #c8d0c6; background: #fff; }
+    .reading { padding: 12px 0; }
+    .reading + .reading { border-top: 1px solid #d9ded7; }
+    dt { color: #46534b; }
+    dd { line-height: 1.12; }
+    .value { font-size: 46px; font-variant-numeric: proportional-nums; }
+    .unit { margin-inline-start: 4px; font-size: 15px; color: #46534b; white-space: nowrap; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 11px;
+      border: 1px solid #a9b7ab;
+      border-radius: 5px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid #285b4a; outline-offset: 2px; }
+    button svg { width: 20px; height: 20px; color: #285b4a; }
+  </style>
+  <script>
+    if (new URLSearchParams(location.search).get('font') === 'fallback') {
+      document.documentElement.dataset.font = 'fallback';
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>礁岸旅舍 · 房价回放</h1>
+      <p>第 <span id="step">1</span> / 6 笔</p>
+    </header>
+    <dl>
+      <div class="reading">
+        <dt>房价</dt>
+        <dd><span class="value" id="rate">11.11</span> <span class="unit" id="rate-unit">CNY/晚</span></dd>
+      </div>
+      <div class="reading">
+        <dt>调价差额</dt>
+        <dd><span class="value" id="difference">8.5</span> <span class="unit" id="difference-unit">CNY/晚</span></dd>
+      </div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="next">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 1 18 7 5 13Z"/></svg>
+        <span>下一笔</span>
+      </button>
+      <button type="button" id="reset">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/></svg>
+        <span>重置</span>
+      </button>
+    </div>
+  </main>
+  <script>
+    const readings = [
+      { rate: '11.11', unit: 'CNY/晚', difference: '8.5' },
+      { rate: '88.88', unit: 'CNY/晚', difference: '18.025' },
+      { rate: '999.99', unit: 'CNY/晚', difference: '−0.01' },
+      { rate: '1,000.00', unit: 'CNY/晚', difference: '0.00' },
+      { rate: '1,000.00', unit: 'CNY/周', difference: null },
+      { rate: '1,000.00', unit: 'USD/周', difference: '0.00' },
+    ];
+    const step = document.querySelector('#step');
+    const rate = document.querySelector('#rate');
+    const rateUnit = document.querySelector('#rate-unit');
+    const difference = document.querySelector('#difference');
+    const differenceUnit = document.querySelector('#difference-unit');
+    let index = 0;
+
+    function renderReading() {
+      const reading = readings[index];
+      step.textContent = index + 1;
+      rate.textContent = reading.rate;
+      rateUnit.textContent = reading.unit;
+      difference.textContent = reading.difference ?? '未上报';
+      differenceUnit.textContent = reading.difference === null ? '' : reading.unit;
+    }
+
+    document.querySelector('#next').addEventListener('click', () => {
+      index = (index + 1) % readings.length;
+      renderReading();
+    });
+    document.querySelector('#reset').addEventListener('click', () => {
+      index = 0;
+      renderReading();
+    });
+  </script>
+</body>
+</html>
