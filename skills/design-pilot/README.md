@@ -2,6 +2,8 @@
 
 在既有 Repo 提取有出处的设计取舍，由负责人选定可复用的固定版本。用于开始一个设计、优化已有界面、对照匿名候选或复验取舍。技能入口见 [SKILL.md](SKILL.md)，各工作入口见[设计工作流](references/workflows.md)。
 
+只想选工具或复用设计方法时，查看[设计资源索引](references/resources.md)。[视觉约定与离线示例](references/visual-system.md)使用随包 Hallmark 目录和 Unslop 快照，见[来源与许可](assets/NOTICE.md)。外部组件和检测器按需选用。Profile CLI 只负责规则解析与取证。
+
 ## 轻量维护技能
 
 对助手说「`$design-pilot evolve`，根据这份脱敏的任务反馈，检查是否该修改 Improve 的收起操作建议」。也可用 `/design-pilot evolve` 或直接说明要维护 Design Pilot 自身。助手按 [Evolve](references/evolve.md) 先给依据、适用范围和反例，再依授权处理源码。

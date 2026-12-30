@@ -49,6 +49,11 @@ fi
 - **改进**　「看这张截图，找出最容易被误认为主操作的元素。保留必要功能，给出改前改后的对照任务。」
 - **评审**　「对这两版方案做盲评。先记录第一眼看到了什么，再让观察者完成同一个操作。」主持人先收集独立观察，主设计师再裁决。无法隔离评审上下文时，按普通走查记录。
 - **复用**　「从我指定的产品说明和界面文件里提取取舍，标出来源。把值得两个项目共用的规则列出来，等我确认。」
+- **选资源**　「新菜单要加展开反馈，旧抽屉快速开关时会跳回起点。分别能复用什么？只有 Design Pilot 时怎么查？」
+
+设计时先用项目现有组件和约定。遇到具体缺口，Agent 可按[设计资源索引](skills/design-pilot/references/resources.md)找专项资料。完整技能目录自带 [Hallmark 风格检索和 Unslop 诊断资料](skills/design-pilot/references/visual-system.md#随包参考)，可离线使用。外部技能按需选用，例如新菜单可参考 `emil-design-eng`，已有抽屉可参考 `improve-animations`。
+
+与 SDLC Pilot [联合使用](skills/design-pilot/references/workflows.md#sdlc-交接)时，Design Pilot 负责界面取舍、专项资源和审美评审。SDLC 决定是否做原型，负责交互演示与正式验收。已确认的规约仍由业务项目维护。
 
 详见[设计工作流](skills/design-pilot/references/workflows.md)和[取证与采纳](skills/design-pilot/references/evidence.md)。
 
@@ -107,4 +112,4 @@ uv run --no-project --python '>=3.10' --with pyyaml python -B \
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 arnow117
+[MIT](LICENSE) © 2026 arnow117。随包第三方资料沿用[各自许可与署名](skills/design-pilot/assets/NOTICE.md)。
